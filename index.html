@@ -74,6 +74,23 @@
     .join-empty p {margin:6px 0 0;}
     .login-box .field {max-width:320px;margin:14px auto;}
     .login-box .dash-btn {margin:0 auto;}
+    .only-one {border:1px solid #dce5ef;border-radius:12px;background:#f6f9fc;padding:12px 14px;font-size:12px;line-height:1.6;color:#4d647c;margin:-6px 0 22px;}
+    .teams-section {margin-top:34px;}
+    .team-row-sub {display:block;font-size:11px;color:#90a1b1;margin-top:3px;font-weight:600;}
+    .people-edit {list-style:none;margin:0;padding:0;display:grid;gap:8px;}
+    .people-edit li {display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #eaf0f6;border-radius:10px;padding:9px 12px;font-size:13px;}
+    .people-edit li small {display:block;color:#718094;font-size:11px;}
+    .people-edit .p-actions {display:flex;gap:6px;flex-shrink:0;}
+    .mini-btn {border:1px solid #dce5ef;background:#fff;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:800;color:#203650;cursor:pointer;}
+    .mini-btn:hover {border-color:var(--blue);color:var(--blue);}
+    .mini-btn.danger, .danger-btn {color:#b42318;border-color:#f3c7c2;}
+    .danger-btn {display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;background:#fff;border:1px solid #f3c7c2;border-radius:11px;padding:12px 17px;font-size:12px;font-weight:800;cursor:pointer;}
+    .danger-btn:hover {background:#fff5f4;}
+    .super-tools {border-top:1px solid #eaf0f6;margin-top:22px;padding-top:18px;display:grid;gap:10px;}
+    .super-tools h3 {margin:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#90a1b1;}
+    .edit-field {display:grid;gap:6px;margin-bottom:12px;}
+    .edit-field label {font-size:12px;font-weight:800;color:#203650;}
+    .edit-field textarea,.edit-field input,.edit-field select {width:100%;border:1px solid #dce5ef;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;}
     .demo-caption {font-size:11px;line-height:1.6;color:var(--muted-light);margin-top:20px;}
     .form-top {justify-content:flex-end;}
     .screen-enter { animation: enterScreen .7s var(--ease) both; }
@@ -450,6 +467,7 @@
       <div class="dash-hero"><div><h1 class="dash-h1">Painel de gestão</h1></div><button class="dash-btn" id="dashNewIdea" type="button"><svg class="ico sm"><use href="#i-plus"/></svg> Nova ideia</button></div>
       <div class="demo-alert demo-only"><svg class="ico sm"><use href="#i-info"/></svg><div><strong>Versão de demonstração.</strong> As ideias e os estados ficam guardados exclusivamente neste navegador. Esta versão ainda não envia emails nem partilha dados entre utilizadores.</div></div>
       <section aria-label="Todas as ideias"><div class="list-head"><h2>Todas as ideias <span id="listCount" style="font-size:12px;color:#90a1b1;font-weight:700"></span></h2><div class="list-controls"><label class="filter-control"><select id="filterPillar" aria-label="Filtrar por universo"><option value="">Todos os pilares</option><option value="constructive">Engenharia de processos construtivos</option><option value="management">Processos de gestão</option><option value="research">Investigação e desenvolvimento</option></select></label><label class="filter-control"><select id="filterStatus" aria-label="Filtrar por estado"><option value="">Todos os estados</option><option value="Nova">Nova</option><option value="Em análise">Em análise</option><option value="Aprovada">Aprovada</option><option value="Implementada">Implementada</option><option value="Arquivada">Arquivada</option></select></label></div></div><div class="panel"><div class="table-wrap" id="ideasTable"></div><div class="table-bottom"><span id="tableNote">Selecione uma ideia para ver os detalhes e atualizar o estado.</span></div></div></section>
+      <section class="teams-section" aria-label="Equipas"><div class="list-head"><h2>Equipas <span id="teamsCount" style="font-size:12px;color:#90a1b1;font-weight:700"></span></h2></div><div class="panel"><div class="table-wrap" id="teamsTable"></div><div class="table-bottom"><span id="teamsNote">Quem abre o formulário e se regista fica participante da equipa da sua mesa.</span></div></div></section>
     </main>
   </div>
   <div id="drawer-root"></div>
@@ -488,9 +506,10 @@
     // A app só fala com os dados através deste objeto: remoto (servidor) ou local (demonstração).
     const localStore={
       async list(){return readList(STORAGE_KEY)},
-      async addIdea(idea){const next=Number(safeGet(SERIAL_KEY)||0)+1;const year=String(new Date().getFullYear()).slice(-2);const id=`CAS-${year}-${String(next).padStart(4,'0')}`;const all=readList(STORAGE_KEY);all.unshift({...idea,id,status:'Nova',createdAt:new Date().toISOString(),equipa:[{firstname:idea.firstname,lastname:idea.lastname,email:idea.email.toLowerCase(),role:'autor'}]});safeSet(STORAGE_KEY,JSON.stringify(all));safeSet(SERIAL_KEY,String(next));return id;},
-      async ideasOfMesa(n){return readList(STORAGE_KEY).filter(a=>Number(a.universo)===Number(n)).map(a=>({id:a.id,firstname:a.firstname,createdAt:a.createdAt}))},
-      async joinIdea(id,p){const all=readList(STORAGE_KEY);const a=all.find(i=>i.id===id);if(!a)throw new Error('Ideia não encontrada');a.equipa=a.equipa||[];const mail=p.email.toLowerCase();if(!a.equipa.some(m=>m.email===mail))a.equipa.push({...p,email:mail,role:'membro'});safeSet(STORAGE_KEY,JSON.stringify(all));},
+      async addIdea(idea){await this.register(idea);const next=Number(safeGet(SERIAL_KEY)||0)+1;const year=String(new Date().getFullYear()).slice(-2);const id=`CAS-${year}-${String(next).padStart(4,'0')}`;const all=readList(STORAGE_KEY);all.unshift({...idea,id,status:'Nova',createdAt:new Date().toISOString(),equipa:[{firstname:idea.firstname,lastname:idea.lastname,email:idea.email.toLowerCase(),role:'autor'}]});safeSet(STORAGE_KEY,JSON.stringify(all));safeSet(SERIAL_KEY,String(next));return id;},
+      async register(p){const all=readList(MEMBERS_KEY);const mail=p.email.toLowerCase();const i=all.findIndex(m=>Number(m.mesa)===Number(p.universo)&&m.email===mail);const row={id:i>=0?all[i].id:Date.now(),mesa:Number(p.universo),firstname:p.firstname,lastname:p.lastname,email:mail,createdAt:new Date().toISOString()};if(i>=0)all[i]=row;else all.push(row);safeSet(MEMBERS_KEY,JSON.stringify(all));},
+      async teams(){const ps=readList(MEMBERS_KEY),is=readList(STORAGE_KEY);return UNIVERSOS.map((u,i)=>({mesa:i+1,participantes:ps.filter(p=>p.mesa===i+1),ideias:is.filter(a=>Number(a.universo)===i+1).map(a=>({id:a.id,status:a.status}))}));},
+      async me(){return 'gestao'},
       async setStatus(id,status){const all=readList(STORAGE_KEY);const a=all.find(i=>i.id===id);if(a)a.status=status;safeSet(STORAGE_KEY,JSON.stringify(all));},
       async login(){},
     };
@@ -503,8 +522,15 @@
     const remoteStore={
       async list(){return (await api('/admin/ideas')).ideas},
       async addIdea(idea){return (await api('/ideas',{method:'POST',body:idea})).id},
-      async ideasOfMesa(n){return (await api(`/mesas/${encodeURIComponent(n)}/ideas`)).ideas},
-      async joinIdea(id,p){await api(`/ideas/${encodeURIComponent(id)}/join`,{method:'POST',body:p})},
+      async register(p){await api('/participants',{method:'POST',body:p})},
+      async teams(){return (await api('/admin/teams')).teams},
+      async me(){return (await api('/admin/me')).role},
+      async editIdea(id,b){await api(`/admin/ideas/${encodeURIComponent(id)}`,{method:'PATCH',body:b})},
+      async deleteIdea(id){await api(`/admin/ideas/${encodeURIComponent(id)}`,{method:'DELETE'})},
+      async editParticipant(id,b){await api(`/admin/participants/${encodeURIComponent(id)}`,{method:'PATCH',body:b})},
+      async deleteParticipant(id){await api(`/admin/participants/${encodeURIComponent(id)}`,{method:'DELETE'})},
+      async deleteTeam(n){return api(`/admin/teams/${encodeURIComponent(n)}`,{method:'DELETE'})},
+      async logout(){await api('/logout',{method:'POST'})},
       async setStatus(id,status){await api(`/admin/ideas/${encodeURIComponent(id)}`,{method:'PATCH',body:{status}})},
       async login(user,password){await api('/login',{method:'POST',body:{user,password}})},
     };
@@ -513,61 +539,43 @@
     // universo vindo do QR Code (?u=1…10); sem ele, escolhe-se na identificação
     const params=new URLSearchParams(location.search);
     const qrUni=(()=>{const n=Number(params.get('u'));return Number.isInteger(n)&&n>=1&&n<=UNIVERSOS.length?n:null})();
-    let ideas=[], mesaIdeas=[], step=1, selectedId=null, busy=false;
+    let ideas=[], teams=[], role=null, step=1, selectedId=null, busy=false;
     const emptyIdea=()=>({problema:'',inspiracao:'',mudanca:'',teste:'',porta1:'',porta2:''});
-    let form={universo:qrUni,firstname:'',lastname:'',email:'',role:'',...emptyIdea()};
+    let form={universo:qrUni,firstname:'',lastname:'',email:'',...emptyIdea()};
     document.querySelectorAll('.demo-only').forEach(el=>el.classList.toggle('hidden',REMOTE));
     // com dados reais o painel abre-se em …/admin (utilizador e palavra-passe), não a partir do formulário
     if(REMOTE)e('openAdmin').classList.add('hidden');
     function toast(message,isError=false){const root=e('toast-root');root.innerHTML=`<div class="toast ${isError?'error':''}">${icon(isError?'info':'check','sm')}<span>${esc(message)}</span></div>`;clearTimeout(toast._timer);toast._timer=setTimeout(()=>root.innerHTML='',4200);}
     function setBusy(btn,on){busy=on;if(btn)btn.disabled=on;}
     function setStep(next){step=next;renderStepper();renderStep();renderUniFooter();window.scrollTo({top:0,behavior:'smooth'});}
-    function renderStepper(){const labels=['Registo',form.role==='membro'?'Juntar-me':'Sugestão','Concluído'];e('stepper').innerHTML=labels.map((label,i)=>{const n=i+1,done=n<step,active=n===step;return `<div class="step ${done?'is-complete':''} ${active?'is-active':''}" ${active?'aria-current="step"':''}><span class="step-num">${done?icon('check','sm'):String(n).padStart(2,'0')}</span><span>${label}</span></div>`}).join('');}
+    function renderStepper(){const labels=['Registo','Sugestão','Concluído'];e('stepper').innerHTML=labels.map((label,i)=>{const n=i+1,done=n<step,active=n===step;return `<div class="step ${done?'is-complete':''} ${active?'is-active':''}" ${active?'aria-current="step"':''}><span class="step-num">${done?icon('check','sm'):String(n).padStart(2,'0')}</span><span>${label}</span></div>`}).join('');}
     function renderUniFooter(){const el=e('uniFooter');if(!el)return;el.hidden=!form.universo;el.innerHTML=form.universo?`<span>Mesa ${form.universo} · Universo atribuído</span><strong>${esc(UNIVERSOS[form.universo-1])}</strong>`:'';}
-    const roleOpt=(value,title,text)=>`<label class="role-opt"><input type="radio" name="role" value="${value}" ${form.role===value?'checked':''} required /><span><strong>${title}</strong><small>${text}</small></span></label>`;
-    const hora=iso=>{try{return new Intl.DateTimeFormat('pt-PT',{hour:'2-digit',minute:'2-digit'}).format(new Date(iso))}catch{return ''}};
     function renderStep(){
       const mount=e('form-content'); mount.className='form-content'+(step===2?' compact':'');
       if(step===1){
         const uniField=qrUni?'':`<div class="field"><label for="universo">Mesa e universo atribuído</label><select id="universo" required><option value="">Escolham a vossa mesa</option>${UNIVERSOS.map((u,i)=>`<option value="${i+1}" ${form.universo===i+1?'selected':''}>${esc(uniLabel(i+1))}</option>`).join('')}</select></div>`;
-        mount.innerHTML=`<div class="form-inner"><h2 class="form-h2">Registo</h2><p class="form-desc">Todos os elementos da equipa se registam com o seu nome e email. Só uma pessoa escreve a sugestão; as outras juntam-se a ela.</p><form id="identityForm">${uniField}<div class="field-row"><div class="field"><label for="firstname">Primeiro nome</label><input id="firstname" name="given-name" autocomplete="given-name" maxlength="65" value="${esc(form.firstname)}" required /></div><div class="field"><label for="lastname">Último nome</label><input id="lastname" name="family-name" autocomplete="family-name" maxlength="65" value="${esc(form.lastname)}" required /></div></div><div class="field"><label for="email">Email profissional</label><input id="email" name="email" autocomplete="email" type="email" maxlength="160" placeholder="nome@empresa.pt" value="${esc(form.email)}" required /></div><fieldset class="role-group"><legend class="group-label">Na vossa equipa</legend>${roleOpt('autor','Sou eu quem escreve a sugestão','Preencho a sugestão em nome da equipa.')}${roleOpt('membro','Junto-me à sugestão da equipa','Outra pessoa da mesa escreve; eu fico registado nela.')}</fieldset><!-- RGPD: texto de proteção de dados por preencher pela Casais/Magma (não inventar texto legal) --><p class="form-fineprint rgpd-pendente">${icon('shield')}<span>[Informação sobre proteção de dados: por preencher pela Casais/Magma]</span></p><div class="action-row"><span></span><button class="primary-btn" id="identityBtn" type="submit">Continuar ${icon('arrow-right')}</button></div></form></div>`;
+        mount.innerHTML=`<div class="form-inner"><h2 class="form-h2">Registo</h2><p class="form-desc">Todos os elementos da equipa se registam com o seu nome e email. Só uma pessoa submete a sugestão.</p><form id="identityForm">${uniField}<div class="field-row"><div class="field"><label for="firstname">Primeiro nome</label><input id="firstname" name="given-name" autocomplete="given-name" maxlength="65" value="${esc(form.firstname)}" required /></div><div class="field"><label for="lastname">Último nome</label><input id="lastname" name="family-name" autocomplete="family-name" maxlength="65" value="${esc(form.lastname)}" required /></div></div><div class="field"><label for="email">Email profissional</label><input id="email" name="email" autocomplete="email" type="email" maxlength="160" placeholder="nome@empresa.pt" value="${esc(form.email)}" required /></div><div class="action-row"><span></span><button class="primary-btn" id="identityBtn" type="submit">Continuar ${icon('arrow-right')}</button></div></form></div>`;
         e('universo')?.addEventListener('change',ev=>{form.universo=Number(ev.target.value)||null;renderUniFooter();});
-        mount.querySelectorAll('input[name="role"]').forEach(r=>r.addEventListener('change',()=>{form.role=r.value;renderStepper();}));
         e('identityForm').addEventListener('submit',submitIdentity);
-      } else if(step===2&&form.role==='membro'){
-        const list=mesaIdeas.length?`<div class="join-list">${mesaIdeas.map(a=>`<button type="button" class="join-item" data-join="${esc(a.id)}"><span><strong>Ideia ${esc(a.id)}</strong><small>Enviada por ${esc(a.firstname)}${a.createdAt?` às ${esc(hora(a.createdAt))}`:''}</small></span><span class="join-cta">Juntar-me ${icon('arrow-right','sm')}</span></button>`).join('')}</div>`:`<div class="join-empty"><strong>A sugestão da mesa ${esc(form.universo)} ainda não foi enviada.</strong><p>Esperem que quem está a escrever carregue em «Partilhar ideia» e tentem de novo.</p></div>`;
-        mount.innerHTML=`<div class="form-inner"><h2 class="form-h2">Juntar-me à sugestão</h2><p class="form-desc">${mesaIdeas.length>1?'Escolham a sugestão da vossa equipa.':'Confirmem que é a sugestão da vossa equipa.'}</p>${list}<div class="action-row"><button class="secondary-btn" type="button" id="backToIdentity">${icon('arrow-left','sm')} Voltar</button><button class="primary-btn" type="button" id="refreshMesa">${mesaIdeas.length?'Atualizar lista':'Tentar de novo'} ${icon('arrow-right')}</button></div></div>`;
-        e('backToIdentity').addEventListener('click',()=>setStep(1));
-        e('refreshMesa').addEventListener('click',loadMesa);
-        mount.querySelectorAll('[data-join]').forEach(b=>b.addEventListener('click',()=>joinIdea(b.dataset.join,b)));
       } else if(step===2){
-        mount.innerHTML=`<div class="form-inner"><h2 class="form-h2">Sugestão</h2><form id="ideaForm">${CAMPOS.map((c,i)=>`<div class="field q-field"><label for="q-${c.key}">${i+1}. ${esc(c.titulo)}</label><p class="q-help">${esc(c.texto)}<br><strong>${esc(c.pergunta)}</strong></p><textarea id="q-${c.key}" maxlength="4000" rows="4" required>${esc(form[c.key])}</textarea></div>`).join('')}<div class="field"><label>Se a Administração quiser saber mais sobre a aplicação da ideia, quem são os porta-vozes do grupo?</label><div class="field-row"><input id="porta1" maxlength="120" aria-label="Porta-voz 1" placeholder="Nome do porta-voz" value="${esc(form.porta1)}" required /><input id="porta2" maxlength="120" aria-label="Porta-voz 2" placeholder="Nome do porta-voz" value="${esc(form.porta2)}" /></div></div><div class="action-row"><button class="secondary-btn" type="button" id="backToIdentity">${icon('arrow-left','sm')} Voltar</button><button class="primary-btn" id="submitIdea" type="submit">Partilhar ideia ${icon('arrow-right')}</button></div></form></div>`;
+        mount.innerHTML=`<div class="form-inner"><h2 class="form-h2">Sugestão</h2><p class="only-one">O teu registo na equipa da mesa ${esc(form.universo)} ficou feito. Só uma pessoa da equipa submete a sugestão: se não és tu, podes fechar esta página.</p><form id="ideaForm">${CAMPOS.map((c,i)=>`<div class="field q-field"><label for="q-${c.key}">${i+1}. ${esc(c.titulo)}</label><p class="q-help">${esc(c.texto)}<br><strong>${esc(c.pergunta)}</strong></p><textarea id="q-${c.key}" maxlength="4000" rows="4" required>${esc(form[c.key])}</textarea></div>`).join('')}<div class="field"><label>Se a Administração quiser saber mais sobre a aplicação da ideia, quem são os porta-vozes do grupo?</label><div class="field-row"><input id="porta1" maxlength="120" aria-label="Porta-voz 1" placeholder="Nome do porta-voz" value="${esc(form.porta1)}" required /><input id="porta2" maxlength="120" aria-label="Porta-voz 2" placeholder="Nome do porta-voz" value="${esc(form.porta2)}" /></div></div><div class="action-row"><button class="secondary-btn" type="button" id="backToIdentity">${icon('arrow-left','sm')} Voltar</button><button class="primary-btn" id="submitIdea" type="submit">Partilhar ideia ${icon('arrow-right')}</button></div></form></div>`;
         e('backToIdentity').addEventListener('click',()=>{keepIdeaFields();setStep(1);});
         e('ideaForm').addEventListener('submit',submitForm);
-      } else if(form.role==='membro'){
-        mount.innerHTML=`<div class="form-inner"><div class="success-card"><div class="success-mark">${icon('check','lg')}</div><div class="form-kicker">REGISTO FEITO</div><h2 class="form-h2" style="margin-bottom:17px">Juntaste-te à sugestão da tua equipa.</h2><p class="form-desc" style="margin:0 0 24px">O teu nome e email ficaram associados à ideia ${esc(form.lastJoined||'')}. Muito obrigado.</p><button class="secondary-btn" type="button" id="registerAnother">${icon('plus','sm')} Registar outra pessoa neste telemóvel</button></div></div>`;
-        e('registerAnother').addEventListener('click',restart);
       } else {
-        mount.innerHTML=`<div class="form-inner"><div class="success-card"><div class="success-mark">${icon('check','lg')}</div><div class="form-kicker">IDEIA PARTILHADA</div><h2 class="form-h2" style="margin-bottom:17px">Obrigado por partilharem a vossa ideia.</h2><p class="form-desc" style="margin:0 0 24px">Será analisada e daremos feedback logo que possível.<br>Muito obrigado.</p><div class="ref-box"><div><small>Referência da ideia</small><strong>${esc(form.lastSubmitted||'—')}</strong></div></div><p class="form-desc" style="margin:0">Agora cada elemento da mesa lê o QR Code, regista-se e escolhe «Junto-me à sugestão da equipa».</p><button class="secondary-btn" type="button" id="registerAnother">${icon('plus','sm')} Registar outra pessoa neste telemóvel</button></div></div>`;
-        e('registerAnother').addEventListener('click',()=>{restart();form.role='membro';renderStep();});
+        mount.innerHTML=`<div class="form-inner"><div class="success-card"><div class="success-mark">${icon('check','lg')}</div><div class="form-kicker">IDEIA PARTILHADA</div><h2 class="form-h2" style="margin-bottom:17px">Obrigado por partilharem a vossa ideia.</h2><p class="form-desc" style="margin:0 0 24px">Será analisada e daremos feedback logo que possível.<br>Muito obrigado.</p><div class="ref-box"><div><small>Referência da ideia</small><strong>${esc(form.lastSubmitted||'—')}</strong></div></div><button class="secondary-btn" type="button" id="registerAnother">${icon('plus','sm')} Registar outra pessoa neste telemóvel</button></div></div>`;
+        e('registerAnother').addEventListener('click',restart);
       }
     }
-    function restart(){form={universo:qrUni||form.universo,firstname:'',lastname:'',email:'',role:'',...emptyIdea()};setStep(1);}
+    function restart(){form={universo:qrUni||form.universo,firstname:'',lastname:'',email:'',...emptyIdea()};setStep(1);}
     const pessoa=()=>({firstname:form.firstname,lastname:form.lastname,email:form.email});
-    async function loadMesa(){const btn=e('refreshMesa');setBusy(btn,true);
-      try{mesaIdeas=await store.ideasOfMesa(form.universo);}catch{toast('Não foi possível ver as sugestões da mesa. Verifiquem a ligação e tentem de novo.',true);setBusy(btn,false);return false;}
-      setBusy(btn,false);if(step===2)renderStep();return true;}
     async function submitIdentity(ev){ev.preventDefault();if(busy)return;
       form.firstname=e('firstname').value.trim();form.lastname=e('lastname').value.trim();form.email=e('email').value.trim();if(!qrUni)form.universo=Number(e('universo').value)||null;
-      form.role=(e('identityForm').querySelector('input[name="role"]:checked')||{}).value||'';
-      if(!form.universo||!form.firstname||!form.lastname||!form.email||!form.role){toast('Preencham os campos obrigatórios.',true);return;}
+      if(!form.universo||!form.firstname||!form.lastname||!form.email){toast('Preencham os campos obrigatórios.',true);return;}
       if(!e('email').checkValidity()){toast('O email não parece válido.',true);return;}
-      if(form.role==='membro'){const btn=e('identityBtn');setBusy(btn,true);const ok=await loadMesa();setBusy(btn,false);if(!ok)return;}
+      const btn=e('identityBtn');setBusy(btn,true);
+      try{await store.register({universo:form.universo,...pessoa()});}catch{toast('Não foi possível fazer o registo. Verifiquem a ligação e tentem de novo.',true);setBusy(btn,false);return;}
+      setBusy(btn,false);
       setStep(2);
-    }
-    async function joinIdea(id,btn){if(busy)return;setBusy(btn,true);
-      try{await store.joinIdea(id,pessoa());}catch{toast('Não foi possível juntar-te à ideia. Verifiquem a ligação e tentem de novo.',true);setBusy(btn,false);return;}
-      setBusy(btn,false);form.lastJoined=id;setStep(3);
     }
     function keepIdeaFields(){CAMPOS.forEach(c=>form[c.key]=e('q-'+c.key).value.trim());form.porta1=e('porta1').value.trim();form.porta2=e('porta2').value.trim();}
     async function submitForm(ev){ev.preventDefault();if(busy)return;keepIdeaFields();if(CAMPOS.some(c=>!form[c.key])||!form.porta1){toast('Preencham os quatro campos e pelo menos um porta-voz.',true);return;}
@@ -583,9 +591,33 @@
     const resumo=a=>{const t=String(a.problema||'').replace(/\s+/g,' ').trim();return t.length>90?t.slice(0,90)+'…':t||'—'};
     const teamOf=a=>a.equipa||[];
     async function renderAdmin(){const d=new Intl.DateTimeFormat('pt-PT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());e('todayDate').textContent=d.charAt(0).toUpperCase()+d.slice(1);
-      try{ideas=await store.list();}
-      catch(err){if(err.status===401){renderLogin();return;}e('ideasTable').innerHTML=`<div class="empty-state"><strong>Não foi possível carregar as ideias.</strong><p>Verifiquem a ligação e atualizem a página.</p></div>`;return;}
-      renderTable();}
+      try{[ideas,teams,role]=await Promise.all([store.list(),store.teams(),store.me()]);}
+      catch(err){if(err.status===401){role=null;e('teamsTable').innerHTML='';e('teamsCount').textContent='';renderLogin();return;}e('ideasTable').innerHTML=`<div class="empty-state"><strong>Não foi possível carregar as ideias.</strong><p>Verifiquem a ligação e atualizem a página.</p></div>`;return;}
+      renderTable();renderTeams();}
+    const isSuper=()=>REMOTE&&role==='super';
+    function renderTeams(){const withPeople=teams.filter(t=>t.participantes.length||t.ideias.length);const total=teams.reduce((n,t)=>n+t.participantes.length,0);
+      e('teamsCount').textContent=`(${total} participantes)`;
+      e('teamsTable').innerHTML=`<table class="ideas-table"><thead><tr><th>Equipa</th><th>Participantes</th><th>Ideia</th><th aria-label="Abrir"></th></tr></thead><tbody>${teams.map(t=>`<tr tabindex="0" role="button" aria-label="Abrir equipa da mesa ${t.mesa}" data-team="${t.mesa}"><td class="c-idea"><div class="table-idea"><strong>${esc(uniLabel(t.mesa))}</strong><span class="team-row-sub">${t.participantes.slice(0,4).map(p=>esc(p.firstname+' '+p.lastname)).join(', ')}${t.participantes.length>4?'…':''}</span></div></td><td class="c-team" data-label="Participantes">${t.participantes.length}</td><td class="c-status">${t.ideias.length?t.ideias.map(i=>statusBadge(i.status)).join(' '):'<span class="team-row-sub">Por submeter</span>'}</td><td class="c-open"><span class="row-open">${icon('arrow-right','sm')}</span></td></tr>`).join('')}</tbody></table>`;
+      e('teamsNote').textContent=withPeople.length?`${withPeople.length} de ${teams.length} equipas com participantes.`:'Ainda ninguém se registou.';
+      e('teamsTable').querySelectorAll('[data-team]').forEach(row=>{row.addEventListener('click',()=>openTeam(Number(row.dataset.team)));row.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openTeam(Number(row.dataset.team));}})});}
+    function drawer(kicker,body){e('drawer-root').innerHTML=`<div class="dialog-backdrop" id="dialogBackdrop"><section class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="drawer-top"><small>${kicker}</small><button class="close-btn" type="button" id="closeDetail" aria-label="Fechar detalhe">${icon('close')}</button></div><div class="drawer-body">${body}</div></section></div>`;
+      e('closeDetail').addEventListener('click',closeDetail);e('dialogBackdrop').addEventListener('click',ev=>{if(ev.target.id==='dialogBackdrop')closeDetail();});e('closeDetail').focus();document.body.style.overflow='hidden';}
+    async function refreshAdmin(){try{[ideas,teams]=await Promise.all([store.list(),store.teams()]);}catch{toast('Não foi possível atualizar o painel.',true);return;}renderTable();renderTeams();}
+    function openTeam(n){const t=teams.find(x=>x.mesa===n);if(!t)return;selectedId='mesa-'+n;
+      const pessoas=t.participantes.length?`<ul class="people-edit">${t.participantes.map(p=>`<li><span><strong>${esc(p.firstname+' '+p.lastname)}</strong><small>${esc(p.email)} · ${esc(fmtDate(p.createdAt))}</small></span>${isSuper()?`<span class="p-actions"><button type="button" class="mini-btn" data-edit-p="${p.id}">Editar</button><button type="button" class="mini-btn danger" data-del-p="${p.id}">Remover</button></span>`:''}</li>`).join('')}</ul>`:'<p>Ainda ninguém se registou nesta equipa.</p>';
+      const ideiasHtml=t.ideias.length?`<ul class="people">${t.ideias.map(i=>`<li><a href="#" data-open-idea="${esc(i.id)}">${esc(i.id)}</a> · ${esc(i.status)}</li>`).join('')}</ul>`:'<p>Por submeter.</p>';
+      drawer(`EQUIPA · MESA ${n}`,`<h2 id="detailTitle">${esc(uniLabel(n))}</h2><div class="drawer-section"><h3>Participantes (${t.participantes.length})</h3>${pessoas}</div><div class="drawer-section"><h3>Ideia submetida</h3>${ideiasHtml}</div>${isSuper()?`<div class="super-tools"><h3>Super-administrador</h3><button type="button" class="danger-btn" id="deleteTeam">Apagar equipa (participantes e ideias da mesa ${n})</button></div>`:''}`);
+      e('drawer-root').querySelectorAll('[data-open-idea]').forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();openDetail(a.dataset.openIdea);}));
+      e('drawer-root').querySelectorAll('[data-edit-p]').forEach(b=>b.addEventListener('click',()=>editParticipant(n,Number(b.dataset.editP))));
+      e('drawer-root').querySelectorAll('[data-del-p]').forEach(b=>b.addEventListener('click',async()=>{const p=t.participantes.find(x=>x.id===Number(b.dataset.delP));if(!p||!confirm(`Remover ${p.firstname} ${p.lastname} da equipa?`))return;try{await store.deleteParticipant(p.id);}catch{toast('Não foi possível remover.',true);return;}await refreshAdmin();openTeam(n);toast('Participante removido.');}));
+      e('deleteTeam')?.addEventListener('click',async()=>{if(!confirm(`Apagar a equipa da mesa ${n}? Saem ${t.participantes.length} participante(s) e ${t.ideias.length} ideia(s). Não dá para desfazer.`))return;try{await store.deleteTeam(n);}catch{toast('Não foi possível apagar a equipa.',true);return;}closeDetail();await refreshAdmin();toast('Equipa apagada.');});
+    }
+    function editParticipant(n,id){const t=teams.find(x=>x.mesa===n);const p=t&&t.participantes.find(x=>x.id===id);if(!p)return;
+      drawer(`EDITAR PARTICIPANTE · MESA ${n}`,`<h2 id="detailTitle">${esc(p.firstname+' '+p.lastname)}</h2><form id="pForm"><div class="edit-field"><label for="pFirst">Primeiro nome</label><input id="pFirst" maxlength="65" value="${esc(p.firstname)}" required></div><div class="edit-field"><label for="pLast">Último nome</label><input id="pLast" maxlength="65" value="${esc(p.lastname)}" required></div><div class="edit-field"><label for="pEmail">Email</label><input id="pEmail" type="email" maxlength="160" value="${esc(p.email)}" required></div><div class="edit-field"><label for="pMesa">Equipa</label><select id="pMesa">${UNIVERSOS.map((u,i)=>`<option value="${i+1}" ${i+1===n?'selected':''}>${esc(uniLabel(i+1))}</option>`).join('')}</select></div><button type="submit" class="dash-btn">${icon('check','sm')} Guardar</button></form>`);
+      e('pForm').addEventListener('submit',async ev=>{ev.preventDefault();const mesa=Number(e('pMesa').value);try{await store.editParticipant(id,{firstname:e('pFirst').value,lastname:e('pLast').value,email:e('pEmail').value,mesa});}catch(err){toast(err.status===409?'Esse email já está nessa equipa.':err.status===400?err.message:'Não foi possível guardar.',true);return;}await refreshAdmin();openTeam(mesa);toast('Participante atualizado.');});}
+    function editIdea(id){const a=ideas.find(i=>i.id===id);if(!a)return;const pv=a.portaVozes||[];
+      drawer(`EDITAR IDEIA · ${esc(a.id)}`,`<h2 id="detailTitle">Editar ideia</h2><form id="ideaEditForm"><div class="edit-field"><label for="eMesa">Equipa</label><select id="eMesa">${UNIVERSOS.map((u,i)=>`<option value="${i+1}" ${i+1===Number(a.universo)?'selected':''}>${esc(uniLabel(i+1))}</option>`).join('')}</select></div>${CAMPOS.map((c,i)=>`<div class="edit-field"><label for="e-${c.key}">${i+1}. ${esc(c.titulo)}</label><textarea id="e-${c.key}" rows="5" maxlength="4000" required>${esc(a[c.key])}</textarea></div>`).join('')}<div class="edit-field"><label for="ePv1">Porta-voz 1</label><input id="ePv1" maxlength="120" value="${esc(pv[0]||'')}" required></div><div class="edit-field"><label for="ePv2">Porta-voz 2</label><input id="ePv2" maxlength="120" value="${esc(pv[1]||'')}"></div><button type="submit" class="dash-btn">${icon('check','sm')} Guardar alterações</button></form>`);
+      e('ideaEditForm').addEventListener('submit',async ev=>{ev.preventDefault();const b={universo:Number(e('eMesa').value),portaVozes:[e('ePv1').value,e('ePv2').value].map(v=>v.trim()).filter(Boolean)};CAMPOS.forEach(c=>b[c.key]=e('e-'+c.key).value);try{await store.editIdea(id,b);}catch(err){toast(err.status===400?err.message:'Não foi possível guardar.',true);return;}await refreshAdmin();openDetail(id);toast('Ideia atualizada.');});}
     function renderLogin(wrong=false){e('listCount').textContent='';e('tableNote').textContent='';e('ideasTable').innerHTML=`<form class="empty-state login-box" id="loginForm"><div class="empty-icon">${icon('shield','lg')}</div><strong>Painel reservado</strong><p>${wrong?'Utilizador ou palavra-passe errados. ':''}Introduza o utilizador e a palavra-passe de gestão.</p><div class="field"><input id="adminUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Utilizador" aria-label="Utilizador" required /></div><div class="field"><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Palavra-passe" aria-label="Palavra-passe de gestão" required /></div><button class="dash-btn" type="submit">Entrar</button></form>`;
       e('adminUser').focus();
       e('loginForm').addEventListener('submit',async ev=>{ev.preventDefault();try{await store.login(e('adminUser').value,e('adminPassword').value);}catch(err){if(err.status===401){renderLogin(true);return;}toast(err.status===429?'Demasiadas tentativas. Tentem daqui a um minuto.':'Não foi possível entrar.',true);return;}renderAdmin();});}
@@ -600,9 +632,11 @@
     const lista=items=>items?.length?`<ul class="people">${items.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:'<p>—</p>';
     const equipaLista=team=>team.length?`<ul class="people">${team.map(m=>`<li>${esc(`${m.firstname} ${m.lastname}`)} · <a href="mailto:${esc(m.email)}">${esc(m.email)}</a>${m.role==='autor'?' <span class="sample-label">escreveu</span>':''}</li>`).join('')}</ul>`:'<p>—</p>';
     function openDetail(id){const a=ideas.find(i=>i.id===id);if(!a)return;selectedId=id;
-      e('drawer-root').innerHTML=`<div class="dialog-backdrop" id="dialogBackdrop"><section class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="drawer-top"><small>IDEIA · ${esc(a.id)}</small><button class="close-btn" type="button" id="closeDetail" aria-label="Fechar detalhe">${icon('close')}</button></div><div class="drawer-body"><div>${statusBadge(a.status)}</div><h2 id="detailTitle">${esc(uniLabel(a.universo))}</h2><dl class="drawer-meta"><div><dt>Partilhada por</dt><dd>${esc(`${a.firstname} ${a.lastname}`)}</dd></div><div><dt>Email</dt><dd>${esc(a.email)}</dd></div><div><dt>Data</dt><dd>${esc(fmtDate(a.createdAt))}</dd></div></dl>${CAMPOS.map((c,i)=>`<div class="drawer-section"><h3>${i+1}. ${esc(c.titulo)}</h3><p>${esc(a[c.key])}</p></div>`).join('')}<div class="drawer-section"><h3>Porta-voz(es) da equipa</h3>${lista(a.portaVozes)}</div><div class="drawer-section"><h3>Elementos da equipa (${teamOf(a).length})</h3>${equipaLista(teamOf(a))}</div><div class="status-editor"><label for="editStatus">Estado da ideia</label><select id="editStatus">${STATES.map(s=>`<option value="${s}" ${a.status===s?'selected':''}>${s}</option>`).join('')}</select><button type="button" class="dash-btn" id="saveStatus">${icon('check','sm')} Guardar novo estado</button></div></div></section></div>`;
+      e('drawer-root').innerHTML=`<div class="dialog-backdrop" id="dialogBackdrop"><section class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="drawer-top"><small>IDEIA · ${esc(a.id)}</small><button class="close-btn" type="button" id="closeDetail" aria-label="Fechar detalhe">${icon('close')}</button></div><div class="drawer-body"><div>${statusBadge(a.status)}</div><h2 id="detailTitle">${esc(uniLabel(a.universo))}</h2><dl class="drawer-meta"><div><dt>Partilhada por</dt><dd>${esc(`${a.firstname} ${a.lastname}`)}</dd></div><div><dt>Email</dt><dd>${esc(a.email)}</dd></div><div><dt>Data</dt><dd>${esc(fmtDate(a.createdAt))}</dd></div></dl>${CAMPOS.map((c,i)=>`<div class="drawer-section"><h3>${i+1}. ${esc(c.titulo)}</h3><p>${esc(a[c.key])}</p></div>`).join('')}<div class="drawer-section"><h3>Porta-voz(es) da equipa</h3>${lista(a.portaVozes)}</div><div class="drawer-section"><h3>Participantes da equipa (${teamOf(a).length})</h3>${equipaLista(teamOf(a))}</div><div class="status-editor"><label for="editStatus">Estado da ideia</label><select id="editStatus">${STATES.map(s=>`<option value="${s}" ${a.status===s?'selected':''}>${s}</option>`).join('')}</select><button type="button" class="dash-btn" id="saveStatus">${icon('check','sm')} Guardar novo estado</button></div>${isSuper()?`<div class="super-tools"><h3>Super-administrador</h3><button type="button" class="dash-btn" id="editIdeaBtn">Editar ideia</button><button type="button" class="danger-btn" id="deleteIdeaBtn">Apagar ideia</button></div>`:''}</div></section></div>`;
       e('closeDetail').addEventListener('click',closeDetail);e('dialogBackdrop').addEventListener('click',ev=>{if(ev.target.id==='dialogBackdrop')closeDetail();});
       e('saveStatus').addEventListener('click',async()=>{const btn=e('saveStatus');btn.disabled=true;try{await store.setStatus(id,e('editStatus').value);}catch{toast('Não foi possível guardar o estado.',true);btn.disabled=false;return;}await renderAdmin();openDetail(id);toast('Estado atualizado.');});
+      e('editIdeaBtn')?.addEventListener('click',()=>editIdea(id));
+      e('deleteIdeaBtn')?.addEventListener('click',async()=>{if(!confirm(`Apagar a ideia ${id}? Os participantes da equipa ficam. Não dá para desfazer.`))return;try{await store.deleteIdea(id);}catch{toast('Não foi possível apagar a ideia.',true);return;}closeDetail();await refreshAdmin();toast('Ideia apagada.');});
       e('closeDetail').focus();document.body.style.overflow='hidden';
     }
     function closeDetail(){e('drawer-root').innerHTML='';document.body.style.overflow='';selectedId=null;}

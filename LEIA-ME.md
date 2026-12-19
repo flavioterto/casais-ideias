@@ -8,10 +8,10 @@ Uma página (`index.html`) e um servidor pequeno (`server/server.mjs`, Node 24, 
 ## Como funciona
 
 - Cada mesa tem um QR Code `…/?u=N` (N = 1…10, o número da mesa e do universo).
-- Todos os elementos da mesa leem o QR e registam-se (nome + email). Um escolhe «Sou eu quem escreve a sugestão» e preenche-a; os outros escolhem «Junto-me à sugestão da equipa» e juntam-se à ideia da mesa (o mesmo email não se repete).
-- Painel: `…/admin`, com utilizador (`ADMIN_USER`) e palavra-passe (`ADMIN_PASSWORD`). A sessão dura 12 horas (cookie httpOnly).
+- Todos os elementos da mesa leem o QR e registam-se (nome + email): ficam participantes da equipa dessa mesa (o mesmo email não se repete na mesma equipa). Só uma pessoa submete a sugestão.
+- Painel: `…/admin`. Dois perfis: gestão (`ADMIN_USER` + `ADMIN_PASSWORD`) vê ideias e equipas e muda o estado; super-administrador (`SUPER_USER` + `SUPER_PASSWORD`) também edita e apaga ideias, participantes e equipas. A sessão dura 12 horas (cookie httpOnly).
 
-API: `POST /api/ideas`, `POST /api/ideas/:ref/join`, `GET /api/mesas/:n/ideas` (só referência, primeiro nome e hora), `POST /api/login`, `GET /api/admin/ideas`, `PATCH /api/admin/ideas/:ref`. Saúde: `GET /healthz`.
+API: `POST /api/participants`, `POST /api/ideas`, `POST /api/login`, `GET /api/admin/me`, `GET /api/admin/ideas`, `GET /api/admin/teams`, `PATCH /api/admin/ideas/:ref` (estado; edição só super), `DELETE /api/admin/ideas/:ref`, `PATCH|DELETE /api/admin/participants/:id`, `DELETE /api/admin/teams/:mesa` (os três últimos só super). Saúde: `GET /healthz`.
 
 ## Pôr no Coolify (passos para o Flávio)
 
@@ -20,6 +20,7 @@ API: `POST /api/ideas`, `POST /api/ideas/:ref/join`, `GET /api/mesas/:n/ideas` (
 3. **Variáveis de ambiente**:
    - `ADMIN_USER` = nome de utilizador do painel.
    - `ADMIN_PASSWORD` = palavra-passe do painel (10+ caracteres). Marcar como secreta. Sem ela o painel fica fechado.
+   - `SUPER_USER` + `SUPER_PASSWORD` = super-administrador (edita e apaga).
    - (opcional) `COOKIE_SECURE=1` (é o valor por omissão; só se põe `0` para testes em http).
 4. **Armazenamento persistente**: Storages → + Add → Volume, destino `/data`. Sem isto os dados perdem-se em cada deploy.
 5. **Domínio**: em Domains pôr `https://DOMINIO` (e `https://www.DOMINIO` se quiserem). Lembrar: os Domains só se aplicam com **Redeploy**.
@@ -41,5 +42,4 @@ ADMIN_PASSWORD='uma-palavra-passe-longa' COOKIE_SECURE=0 DATA_DIR=./data node se
 
 ## Por decidir
 
-- **RGPD**: o formulário recolhe nome e email profissional. Falta o texto de informação/consentimento (responsável pelo tratamento, finalidade, prazo de conservação, contacto): **por preencher pela Casais/Magma**. Ninguém inventa texto legal.
 - Número de mesas: o código assume 10 (uma por universo).

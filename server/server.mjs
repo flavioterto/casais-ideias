@@ -1,6 +1,8 @@
 // Servidor da app de ideias do Grupo Casais: serve o index.html e uma API JSON.
 // Dados em SQLite (node:sqlite, sem dependências) em DATA_DIR (/data no Docker).
-// Painel em /admin, protegido por ADMIN_USER + ADMIN_PASSWORD (variáveis de ambiente) com cookie httpOnly.
+// Painel em /admin com dois perfis (variáveis de ambiente), sessão em cookie httpOnly:
+//   ADMIN_USER + ADMIN_PASSWORD  → gestão (vê ideias e equipas, muda o estado)
+//   SUPER_USER + SUPER_PASSWORD  → super-administrador (também edita e apaga ideias, participantes e equipas)
 import { createServer } from 'node:http'
 import { readFileSync, mkdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -13,6 +15,8 @@ const PORT = Number(process.env.PORT || 3000)
 const DATA_DIR = process.env.DATA_DIR || '/data'
 const ADMIN_USER = process.env.ADMIN_USER || ''
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || ''
+const SUPER_USER = process.env.SUPER_USER || ''
+const SUPER_PASSWORD = process.env.SUPER_PASSWORD || ''
 // atrás do proxy do Coolify o IP real vem em X-Forwarded-For
 const TRUST_PROXY = process.env.TRUST_PROXY !== '0'
 const COOKIE_SECURE = process.env.COOKIE_SECURE !== '0'
@@ -39,6 +43,15 @@ db.exec(`
     status TEXT NOT NULL DEFAULT 'Nova',
     created_at TEXT NOT NULL
   );
+  -- quem abre o formulário e se regista fica participante da equipa (mesa)
+  CREATE TABLE IF NOT EXISTS participants (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    mesa INTEGER NOT NULL,
+    firstname TEXT NOT NULL, lastname TEXT NOT NULL, email TEXT NOT NULL,
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+    UNIQUE (mesa, email)
+  );
+  -- tabela antiga (registo «Junto-me»), já não usada
   CREATE TABLE IF NOT EXISTS members (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     idea_seq INTEGER NOT NULL REFERENCES ideas(seq) ON DELETE CASCADE,
@@ -82,14 +95,16 @@ setInterval(() => { const now = Date.now(); for (const [k, b] of buckets) if (no
 const clientIp = (req) => (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || '?'
 
 // ── sessão do painel: cookie assinado com uma chave derivada da palavra-passe ─
-const sessionKey = createHash('sha256').update('casais-ideias:' + ADMIN_USER + ':' + ADMIN_PASSWORD).digest()
-const sign = (exp) => createHmac('sha256', sessionKey).update(String(exp)).digest('base64url')
-function isAdmin(req) {
-  if (!ADMIN_PASSWORD) return false
-  const m = /(?:^|;\s*)casais_sessao=(\d+)\.([\w-]+)/.exec(req.headers.cookie || '')
-  if (!m || Number(m[1]) < Date.now()) return false
-  const a = Buffer.from(m[2]), b = Buffer.from(sign(m[1]))
-  return a.length === b.length && timingSafeEqual(a, b)
+const sessionKey = createHash('sha256').update(['casais-ideias', ADMIN_USER, ADMIN_PASSWORD, SUPER_USER, SUPER_PASSWORD].join(':')).digest()
+const sign = (exp, role) => createHmac('sha256', sessionKey).update(`${exp}.${role}`).digest('base64url')
+// devolve 'gestao', 'super' ou null
+function roleOf(req) {
+  const m = /(?:^|;\s*)casais_sessao=(\d+)\.(gestao|super)\.([\w-]+)/.exec(req.headers.cookie || '')
+  if (!m || Number(m[1]) < Date.now()) return null
+  if (m[2] === 'gestao' && !ADMIN_PASSWORD) return null
+  if (m[2] === 'super' && !SUPER_PASSWORD) return null
+  const a = Buffer.from(m[3]), b = Buffer.from(sign(m[1], m[2]))
+  return a.length === b.length && timingSafeEqual(a, b) ? m[2] : null
 }
 function sessionCookie(value, maxAge) {
   return `casais_sessao=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${COOKIE_SECURE ? '; Secure' : ''}`
@@ -99,18 +114,23 @@ function same(given, expected) {
   return timingSafeEqual(a, b)
 }
 // sem ADMIN_USER definido só conta a palavra-passe
-function credentialsOk(user, password) {
-  if (!ADMIN_PASSWORD) return false
-  const userOk = ADMIN_USER ? same(String(user).trim().toLowerCase(), ADMIN_USER.toLowerCase()) : true
-  return same(password, ADMIN_PASSWORD) && userOk
+function login(user, password) {
+  const u = String(user).trim().toLowerCase()
+  if (SUPER_USER && SUPER_PASSWORD && same(u, SUPER_USER.toLowerCase()) & same(password, SUPER_PASSWORD)) return 'super'
+  if (ADMIN_PASSWORD && (ADMIN_USER ? same(u, ADMIN_USER.toLowerCase()) : true) & same(password, ADMIN_PASSWORD)) return 'gestao'
+  return null
 }
 
 // ── operações ────────────────────────────────────────────────────────────────
-const insertMember = db.prepare('INSERT OR IGNORE INTO members (idea_seq, firstname, lastname, email, role, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-function createIdea(b) {
-  const p = person(b)
+const upsertParticipant = db.prepare(`INSERT INTO participants (mesa, firstname, lastname, email, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+  ON CONFLICT (mesa, email) DO UPDATE SET firstname = excluded.firstname, lastname = excluded.lastname, updated_at = excluded.updated_at`)
+function register(b) {
+  const p = person(b), n = mesa(b.universo), now = new Date().toISOString()
+  upsertParticipant.run(n, p.firstname, p.lastname, p.email, now, now)
+  return { registered: true }
+}
+function ideaFields(b) {
   const row = {
-    universo: mesa(b.universo),
     problema: text(b.problema, 'o problema', 4000), inspiracao: text(b.inspiracao, 'a inspiração', 4000),
     mudanca: text(b.mudanca, 'a mudança', 4000), teste: text(b.teste, 'o teste', 4000),
   }
@@ -118,44 +138,86 @@ function createIdea(b) {
   if (pv.length > 2) throw bad('No máximo dois porta-vozes')
   const portaVozes = pv.map((v) => text(v, 'porta-voz', 120, { required: false })).filter(Boolean)
   if (!portaVozes.length) throw bad('Indiquem pelo menos um porta-voz')
+  return { ...row, portaVozes }
+}
+function createIdea(b) {
+  const p = person(b), universo = mesa(b.universo), f = ideaFields(b)
   const now = new Date().toISOString()
   db.exec('BEGIN')
   try {
     const r = db.prepare(`INSERT INTO ideas (ref, universo, firstname, lastname, email, problema, inspiracao, mudanca, teste, porta_vozes, created_at)
-      VALUES ('?', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(row.universo, p.firstname, p.lastname, p.email, row.problema, row.inspiracao, row.mudanca, row.teste, JSON.stringify(portaVozes), now)
+      VALUES ('?', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(universo, p.firstname, p.lastname, p.email, f.problema, f.inspiracao, f.mudanca, f.teste, JSON.stringify(f.portaVozes), now)
     const seq = Number(r.lastInsertRowid)
     const ref = `CAS-${now.slice(2, 4)}-${String(seq).padStart(4, '0')}`
     db.prepare('UPDATE ideas SET ref = ? WHERE seq = ?').run(ref, seq)
-    insertMember.run(seq, p.firstname, p.lastname, p.email, 'autor', now)
+    upsertParticipant.run(universo, p.firstname, p.lastname, p.email, now, now)
     db.exec('COMMIT')
     return { id: ref }
   } catch (err) { db.exec('ROLLBACK'); throw err }
 }
-function joinIdea(ref, b) {
-  const p = person(b)
-  const idea = db.prepare('SELECT seq FROM ideas WHERE ref = ?').get(String(ref))
-  if (!idea) throw new HttpError(404, 'Ideia não encontrada', 'NOT_FOUND')
-  const r = insertMember.run(idea.seq, p.firstname, p.lastname, p.email, 'membro', new Date().toISOString())
-  return { joined: true, already: Number(r.changes) === 0 }
-}
-// público: só o mínimo para cada um reconhecer a ideia da sua mesa
-function ideasOfMesa(n) {
-  return db.prepare('SELECT ref AS id, firstname, created_at AS createdAt FROM ideas WHERE universo = ? ORDER BY seq DESC').all(mesa(n)).map((r) => ({ ...r }))
-}
+const participantsOf = (n) => db.prepare('SELECT id, mesa, firstname, lastname, email, created_at AS createdAt FROM participants WHERE mesa = ? ORDER BY id').all(n)
 function listIdeas() {
-  const members = db.prepare('SELECT idea_seq, firstname, lastname, email, role, created_at AS createdAt FROM members ORDER BY id').all()
   return db.prepare('SELECT * FROM ideas ORDER BY seq DESC').all().map((i) => ({
     id: i.ref, universo: i.universo, firstname: i.firstname, lastname: i.lastname, email: i.email,
     problema: i.problema, inspiracao: i.inspiracao, mudanca: i.mudanca, teste: i.teste,
     portaVozes: JSON.parse(i.porta_vozes), status: i.status, createdAt: i.created_at,
-    equipa: members.filter((m) => m.idea_seq === i.seq).map(({ idea_seq, ...m }) => ({ ...m })),
+    equipa: participantsOf(i.universo).map((m) => ({ ...m, role: m.email === i.email ? 'autor' : 'membro' })),
   }))
+}
+function listTeams() {
+  const teams = []
+  for (let n = 1; n <= MESAS; n++) {
+    const participantes = participantsOf(n)
+    const ideias = db.prepare('SELECT ref, status FROM ideas WHERE universo = ? ORDER BY seq').all(n).map((i) => ({ id: i.ref, status: i.status }))
+    teams.push({ mesa: n, participantes, ideias })
+  }
+  return teams
 }
 function setStatus(ref, status) {
   if (!STATES.includes(status)) throw bad('Estado inválido')
   const r = db.prepare('UPDATE ideas SET status = ? WHERE ref = ?').run(status, String(ref))
   if (!Number(r.changes)) throw new HttpError(404, 'Ideia não encontrada', 'NOT_FOUND')
   return { ok: true }
+}
+// só super-administrador
+function editIdea(ref, b) {
+  const idea = db.prepare('SELECT seq FROM ideas WHERE ref = ?').get(String(ref))
+  if (!idea) throw new HttpError(404, 'Ideia não encontrada', 'NOT_FOUND')
+  const f = ideaFields(b), universo = mesa(b.universo)
+  db.prepare('UPDATE ideas SET universo = ?, problema = ?, inspiracao = ?, mudanca = ?, teste = ?, porta_vozes = ? WHERE seq = ?')
+    .run(universo, f.problema, f.inspiracao, f.mudanca, f.teste, JSON.stringify(f.portaVozes), idea.seq)
+  return { ok: true }
+}
+function deleteIdea(ref) {
+  const r = db.prepare('DELETE FROM ideas WHERE ref = ?').run(String(ref))
+  if (!Number(r.changes)) throw new HttpError(404, 'Ideia não encontrada', 'NOT_FOUND')
+  return { ok: true }
+}
+function editParticipant(id, b) {
+  const p = person(b), n = mesa(b.mesa)
+  try {
+    const r = db.prepare('UPDATE participants SET mesa = ?, firstname = ?, lastname = ?, email = ?, updated_at = ? WHERE id = ?').run(n, p.firstname, p.lastname, p.email, new Date().toISOString(), Number(id))
+    if (!Number(r.changes)) throw new HttpError(404, 'Participante não encontrado', 'NOT_FOUND')
+  } catch (err) {
+    if (/UNIQUE/.test(String(err.message))) throw new HttpError(409, 'Esse email já está nessa equipa', 'DUPLICATE')
+    throw err
+  }
+  return { ok: true }
+}
+function deleteParticipant(id) {
+  const r = db.prepare('DELETE FROM participants WHERE id = ?').run(Number(id))
+  if (!Number(r.changes)) throw new HttpError(404, 'Participante não encontrado', 'NOT_FOUND')
+  return { ok: true }
+}
+function deleteTeam(n) {
+  n = mesa(n)
+  db.exec('BEGIN')
+  try {
+    const a = db.prepare('DELETE FROM participants WHERE mesa = ?').run(n)
+    const b = db.prepare('DELETE FROM ideas WHERE universo = ?').run(n)
+    db.exec('COMMIT')
+    return { ok: true, participantes: Number(a.changes), ideias: Number(b.changes) }
+  } catch (err) { db.exec('ROLLBACK'); throw err }
 }
 
 // ── HTTP ─────────────────────────────────────────────────────────────────────
@@ -174,7 +236,8 @@ async function readJson(req) {
   try { const v = JSON.parse(Buffer.concat(chunks).toString('utf8')); if (v && typeof v === 'object') return v } catch {}
   throw bad('JSON inválido')
 }
-function requireAdmin(req) { if (!isAdmin(req)) throw new HttpError(401, 'Sessão do painel em falta', 'AUTH') }
+function requireAdmin(req) { const r = roleOf(req); if (!r) throw new HttpError(401, 'Sessão do painel em falta', 'AUTH'); return r }
+function requireSuper(req) { if (requireAdmin(req) !== 'super') throw new HttpError(403, 'Só o super-administrador pode fazer isto', 'FORBIDDEN') }
 
 async function handle(req, res) {
   const url = new URL(req.url, 'http://x')
@@ -189,19 +252,33 @@ async function handle(req, res) {
     if (host !== req.headers.host) throw new HttpError(403, 'Origem não permitida', 'ORIGIN')
   }
   let m
-  if (method === 'POST' && path === '/api/ideas') { rateLimit(ip, 'write', 120, 60_000); return send(res, 201, { ok: true, ...createIdea(await readJson(req)) }) }
-  if (method === 'POST' && (m = /^\/api\/ideas\/([\w-]{1,30})\/join$/.exec(path))) { rateLimit(ip, 'write', 120, 60_000); return send(res, 200, { ok: true, ...joinIdea(m[1], await readJson(req)) }) }
-  if (method === 'GET' && (m = /^\/api\/mesas\/(\d{1,2})\/ideas$/.exec(path))) { rateLimit(ip, 'read', 300, 60_000); return send(res, 200, { ok: true, ideas: ideasOfMesa(m[1]) }) }
+  if (method === 'POST' && path === '/api/ideas') { rateLimit(ip, 'write', 600, 60_000); return send(res, 201, { ok: true, ...createIdea(await readJson(req)) }) }
+  if (method === 'POST' && path === '/api/participants') { rateLimit(ip, 'write', 600, 60_000); return send(res, 200, { ok: true, ...register(await readJson(req)) }) }
   if (method === 'POST' && path === '/api/login') {
     rateLimit(ip, 'login', 10, 60_000)
     const b = await readJson(req)
-    if (!credentialsOk(b.user || '', b.password || '')) throw new HttpError(401, 'Utilizador ou palavra-passe errados', 'AUTH')
+    const role = login(b.user || '', b.password || '')
+    if (!role) throw new HttpError(401, 'Utilizador ou palavra-passe errados', 'AUTH')
     const exp = Date.now() + SESSION_HOURS * 3600_000
-    return send(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(`${exp}.${sign(exp)}`, SESSION_HOURS * 3600) })
+    return send(res, 200, { ok: true, role }, { 'Set-Cookie': sessionCookie(`${exp}.${role}.${sign(exp, role)}`, SESSION_HOURS * 3600) })
   }
   if (method === 'POST' && path === '/api/logout') return send(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie('', 0) })
+  if (method === 'GET' && path === '/api/admin/me') return send(res, 200, { ok: true, role: requireAdmin(req) })
   if (method === 'GET' && path === '/api/admin/ideas') { requireAdmin(req); return send(res, 200, { ok: true, ideas: listIdeas() }) }
-  if (method === 'PATCH' && (m = /^\/api\/admin\/ideas\/([\w-]{1,30})$/.exec(path))) { requireAdmin(req); return send(res, 200, setStatus(m[1], (await readJson(req)).status)) }
+  if (method === 'GET' && path === '/api/admin/teams') { requireAdmin(req); return send(res, 200, { ok: true, teams: listTeams() }) }
+  if ((m = /^\/api\/admin\/ideas\/([\w-]{1,30})$/.exec(path))) {
+    if (method === 'PATCH') {
+      const b = await readJson(req)
+      if (Object.keys(b).length === 1 && 'status' in b) { requireAdmin(req); return send(res, 200, setStatus(m[1], b.status)) }
+      requireSuper(req); return send(res, 200, editIdea(m[1], b))
+    }
+    if (method === 'DELETE') { requireSuper(req); return send(res, 200, deleteIdea(m[1])) }
+  }
+  if ((m = /^\/api\/admin\/participants\/(\d{1,9})$/.exec(path))) {
+    if (method === 'PATCH') { requireSuper(req); return send(res, 200, editParticipant(m[1], await readJson(req))) }
+    if (method === 'DELETE') { requireSuper(req); return send(res, 200, deleteParticipant(m[1])) }
+  }
+  if (method === 'DELETE' && (m = /^\/api\/admin\/teams\/(\d{1,2})$/.exec(path))) { requireSuper(req); return send(res, 200, deleteTeam(m[1])) }
   return send(res, 404, { ok: false, error: 'Não encontrado' })
 }
 
