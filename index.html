@@ -48,15 +48,32 @@
     .brand-product { font-size:10px; font-weight:800; letter-spacing:.15em; line-height:1.3; text-transform:uppercase; }
     .brand-official { display:block; width:171px; height:36px; object-fit:contain; object-position:left center; }
     .brand-fallback { display:inline-flex; align-items:center; gap:9px; }
-    .brand-fallback[hidden] { display:none; }
+    .brand-fallback[hidden], .brand-official[hidden] { display:none; }
     .hero-bottom { justify-content:flex-end; }
-    .dash-detail-row {grid-template-columns:minmax(0,1fr)!important;}
     .uni-footer {display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:22px;padding:14px 18px;border-radius:12px;background:#eef5fc;color:#203650;font-size:13px;}
     .uni-footer span {font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#4e7aa6;}
     .q-field label {font-size:14px;}
     .q-help {margin:-2px 0 10px;font-size:13px;line-height:1.6;color:#5d7088;}
     .q-help strong {color:#243c58;font-weight:700;}
     .people {margin:0;padding-left:18px;line-height:1.7;}
+    .role-group {border:0;padding:0;margin:4px 0 6px;display:grid;gap:10px;}
+    .role-group legend {padding:0;margin-bottom:9px;}
+    .role-opt {display:flex;gap:12px;align-items:flex-start;border:1px solid #dce5ef;border-radius:12px;background:#fff;padding:14px 16px;cursor:pointer;transition:border-color .2s,background .2s;}
+    .role-opt:hover {border-color:#b4cadf;}
+    .role-opt:has(input:checked) {border-color:var(--blue);background:#f2f8ff;box-shadow:0 0 0 1px var(--blue) inset;}
+    .role-opt input {width:18px;height:18px;margin-top:2px;accent-color:var(--blue);flex-shrink:0;}
+    .role-opt strong {display:block;font-size:13px;color:#203650;}
+    .role-opt small {display:block;font-size:12px;color:#718094;line-height:1.55;margin-top:3px;}
+    .join-list {display:grid;gap:10px;margin-bottom:8px;}
+    .join-item {display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:1px solid #dce5ef;border-radius:12px;background:#fff;padding:16px 18px;transition:border-color .2s,transform .2s;}
+    .join-item:hover {border-color:var(--blue);transform:translateY(-2px);}
+    .join-item strong {display:block;font-size:14px;color:#203650;}
+    .join-item small {display:block;font-size:12px;color:#718094;margin-top:3px;}
+    .join-cta {display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--blue);white-space:nowrap;}
+    .join-empty {border:1.4px dashed #bcd0e6;border-radius:14px;padding:20px;background:#fbfdff;font-size:13px;line-height:1.6;color:#4d647c;}
+    .join-empty p {margin:6px 0 0;}
+    .login-box .field {max-width:320px;margin:14px auto;}
+    .login-box .dash-btn {margin:0 auto;}
     .demo-caption {font-size:11px;line-height:1.6;color:var(--muted-light);margin-top:20px;}
     .form-top {justify-content:flex-end;}
     .screen-enter { animation: enterScreen .7s var(--ease) both; }
@@ -198,43 +215,16 @@
     .demo-alert {display:flex;gap:12px;align-items:flex-start;border-radius:12px;border:1px solid #d8e7f4;background:#ecf5fd;color:#426887;font-size:11px;line-height:1.7;padding:13px 16px;margin-bottom:25px;}
     .demo-alert strong {color:#1f5383;}
     .demo-alert .ico {margin-top:2px;}
-    .metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px;}
-    .metric {position:relative;overflow:hidden;background:white;border:1px solid #e9eef4;border-radius:16px;padding:21px 21px 19px;min-height:145px;box-shadow:0 6px 28px rgba(17,59,105,.025);}
-    .metric .label {display:flex;justify-content:space-between;gap:7px;align-items:center;font-size:11px;color:#7990a6;font-weight:700;margin-bottom:23px;}
-    .metric .micon {display:grid;place-items:center;width:32px;height:32px;background:#eef6fe;color:#2677b5;border-radius:10px;}
-    .metric .micon.mint {background:#e6f6f2;color:#1b967f;}
-    .metric .micon.gold {background:#fff5e6;color:#ba8a2a;}
-    .metric .micon.violet {background:#f1efff;color:#7d67bf;}
-    .metric strong {font-family:Manrope,system-ui,sans-serif;font-size:34px;letter-spacing:-.06em;line-height:1;font-weight:800;}
-    .metric small {display:block;font-size:10px;color:#99a8b8;margin-top:8px;}
-    .dash-detail-row {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:15px;margin-bottom:27px;}
     .panel {border:1px solid #e5ebf2;background:white;border-radius:17px;box-shadow:0 5px 29px rgba(17,59,105,.025);overflow:hidden;min-width:0;}
     .panel-head {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 24px 14px;}
     .panel-title {font-family:Manrope,system-ui,sans-serif;font-size:14px;font-weight:800;letter-spacing:-.025em;margin:0;}
     .panel-caption {font-size:10px;color:#9aaaba;}
-    .bar-list {padding:6px 24px 25px;}
-    .bar-row {display:grid;grid-template-columns:minmax(130px,1.25fr) minmax(60px,1.25fr) 25px;align-items:center;gap:16px;margin-top:16px;}
-    .bar-row-label {font-size:11px;font-weight:700;color:#657c93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .bar-track {background:#edf2f7;border-radius:99px;height:8px;overflow:hidden;}
-    .bar-fill {height:100%;border-radius:99px;background:linear-gradient(90deg,#1271c3,#74bef2);transition:width .6s var(--ease);}
-    .bar-count {font-size:11px;color:#3b6285;text-align:right;font-weight:800;}
-    .impact-panel {position:relative;background:linear-gradient(120deg,#0964b4,#07447f);min-height:225px;color:white;isolation:isolate;}
-    .impact-panel::before {content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(90deg,transparent 48%,rgba(255,255,255,.055) 49%, transparent 50%);background-size:54px 54px;opacity:.7;}
-    .impact-art {position:absolute;right:-30px;bottom:-70px;width:250px;height:250px;border:1px solid rgba(255,255,255,.21);border-radius:50%;box-shadow:0 0 0 32px rgba(255,255,255,.07),0 0 0 72px rgba(255,255,255,.04);pointer-events:none;}
-    .impact-art::after {content:"↗";position:absolute;top:47px;left:62px;font-family:Arial,sans-serif;font-size:100px;color:rgba(255,255,255,.2);}
-    .impact-content {position:relative;z-index:1;padding:30px 30px 24px;}
-    .impact-content span {font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:#acd4f2;}
-    .impact-content h3 {font-size:25px;font-family:Manrope,system-ui,sans-serif;letter-spacing:-.06em;line-height:1.25;max-width:230px;margin:20px 0 12px;}
-    .impact-content p {font-size:11px;line-height:1.7;color:#c4ddf3;max-width:225px;margin:0;}
     .list-head {display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 15px;}
     .list-head h2 {font-family:Manrope,system-ui,sans-serif;font-size:19px;letter-spacing:-.04em;margin:0;}
     .list-controls {display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
     .filter-control {display:inline-flex;align-items:center;gap:9px;background:white;border:1px solid #e0e9f0;border-radius:10px;padding:0 11px;height:41px;min-width:0;color:#91a1b1;}
     .filter-control:focus-within {border-color:#7bb5e8;}
-    .filter-control input {outline:none;border:0;font-size:11px;color:#26435f;width:170px;min-width:70px;background:transparent;}
     .filter-control select {outline:0;border:0;font-size:11px;color:#506981;max-width:185px;min-width:105px;background:transparent;cursor:pointer;}
-    .export-btn {display:inline-flex;align-items:center;gap:6px;border:1px solid #d8e4f0;background:#fff;color:#426a91;border-radius:10px;height:41px;padding:0 13px;font-size:11px;font-weight:800;}
-    .export-btn:hover {background:#eef7fe;border-color:#9dcbf0;}
     .table-wrap {overflow-x:auto;}
     .ideas-table {border-collapse:collapse;min-width:700px;width:100%;font-size:12px;}
     .ideas-table th {font-size:10px;font-weight:800;letter-spacing:.055em;text-transform:uppercase;color:#a1adba;padding:16px 22px;text-align:left;background:#fbfcfe;border-bottom:1px solid #edf1f6;white-space:nowrap;}
@@ -294,10 +284,7 @@
       .form-side {padding-left:40px;padding-right:40px;}
       .hero-note-text {font-size:11px;}
       .dash-main {padding:30px 28px 50px;}
-      .metrics {gap:10px;}
-      .metric {padding:17px;}
-      .filter-control input {width:115px;}
-    }
+        }
     @media(max-width:1000px) {
       #participant-screen {grid-template-columns:1fr;}
       .hero {min-height:auto;max-height:none;padding:25px 36px 32px;}
@@ -358,20 +345,23 @@
       .dash-date {display:none;}
       .dash-hero {align-items:flex-start;flex-wrap:wrap;}
       .dash-h1 {font-size:33px;}
-      .metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-      .metric {min-height:119px;}
-      .metric .label {margin-bottom:14px;}
-      .metric strong {font-size:30px;}
-      .dash-detail-row {grid-template-columns:1fr;}
-      .impact-panel {min-height:210px;}
-      .list-head {align-items:flex-start;flex-direction:column;}
+                  .list-head {align-items:flex-start;flex-direction:column;}
       .list-controls {width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
-      .list-controls .filter-control:first-child {grid-column:1/-1;}
       .filter-control {flex:1;width:100%;}
-      .filter-control input {width:100%;}
       .filter-control select {max-width:none;min-width:0;width:100%;}
-      .list-controls .export-btn {grid-column:1/-1;justify-content:center;}
-      .table-wrap::before {content:"Desliza a tabela para ver mais detalhes →";display:block;padding:13px 20px 0;font-size:10px;color:#91a3b6;}
+      .ideas-table {min-width:0;}
+      .ideas-table thead {display:none;}
+      .ideas-table tbody tr {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:16px 18px;border-bottom:1px solid #eef2f6;}
+      .ideas-table td {padding:0;border:0!important;}
+      .ideas-table .c-idea {grid-column:1/-1;}
+      .ideas-table .table-idea {min-width:0;}
+      .ideas-table .c-uni {grid-column:1/-1;font-size:11px;}
+      .ideas-table .c-team::before {content:"Equipa: ";}
+      .ideas-table .c-team,.ideas-table .c-date {font-size:11px;}
+      .ideas-table .c-date {grid-column:1;grid-row:4;}
+      .ideas-table .c-team {grid-column:1;grid-row:3;}
+      .ideas-table .c-status {grid-column:2;grid-row:3/5;}
+      .ideas-table .c-open {display:none;}
       .detail-drawer {width:100%;}
       .drawer-body,.drawer-top,.drawer-foot {padding-left:23px;padding-right:23px;}
     }
@@ -444,7 +434,7 @@
     <section class="form-side">
       <div class="form-top"><button id="openAdmin" class="ghost-link" type="button"><svg class="ico sm"><use href="#i-grid"/></svg> Painel de gestão <svg class="ico sm"><use href="#i-arrow-right"/></svg></button></div>
       <div class="steps" aria-label="Progresso" id="stepper"></div>
-      <main id="form-content" class="form-content" aria-live="polite"></main><div class="uni-footer" id="uniFooter" hidden></div><div class="demo-caption">Demonstração: as ideias ficam guardadas apenas neste navegador e não são enviadas à equipa Casais.</div>
+      <main id="form-content" class="form-content" aria-live="polite"></main><div class="uni-footer" id="uniFooter" hidden></div><div class="demo-caption demo-only">Demonstração: as ideias ficam guardadas apenas neste navegador e não são enviadas à equipa Casais.</div>
 
     </section>
   </div>
@@ -453,21 +443,26 @@
     <aside class="sidebar">
       <div class="brand" aria-label="Grupo Casais"><img class="brand-official" alt="CASAIS" src="https://cdn.brandfetch.io/idygWzymKS/theme/dark/logo.svg?c=1bxid64Mup7aczewSAYMX&amp;t=1781774242279" onload="this.nextElementSibling.hidden=true" onerror="this.hidden=true"/><span class="brand-fallback"><svg class="brand-mark" viewBox="0 0 42 42" aria-hidden="true"><path d="M1 2H17L39 21 17 40H1l21-19Z" fill="currentColor"/><path d="M1 12.4 12 21 1 29.6" stroke="#073c78" stroke-width="5" fill="none"/></svg><span class="brand-word">CASAIS</span></span></div>
       <nav aria-label="Navegação"><button class="side-link active" id="sideDashboard" type="button"><svg class="ico"><use href="#i-grid"/></svg> Visão geral</button><button class="side-link" id="sideNewIdea" type="button"><svg class="ico"><use href="#i-plus"/></svg> Nova ideia</button></nav>
-      <div class="side-bottom"><div class="notice"><svg class="ico"><use href="#i-info"/></svg> Protótipo de apresentação. Os dados são guardados apenas neste navegador.</div></div>
+      <div class="side-bottom demo-only"><div class="notice"><svg class="ico"><use href="#i-info"/></svg> Protótipo de apresentação. Os dados são guardados apenas neste navegador.</div></div>
     </aside>
     <main class="dash-main">
-      <div class="dash-topline"><span class="dash-date" id="todayDate"></span><div class="dash-topright"><span class="admin-tag">Ambiente de demonstração</span></div></div>
+      <div class="dash-topline"><span class="dash-date" id="todayDate"></span><div class="dash-topright"><span class="admin-tag demo-only">Ambiente de demonstração</span></div></div>
       <div class="dash-hero"><div><h1 class="dash-h1">Painel de gestão</h1></div><button class="dash-btn" id="dashNewIdea" type="button"><svg class="ico sm"><use href="#i-plus"/></svg> Nova ideia</button></div>
-      <div class="demo-alert"><svg class="ico sm"><use href="#i-info"/></svg><div><strong>Versão de demonstração.</strong> As ideias e os estados ficam guardados exclusivamente neste navegador. Esta versão ainda não envia emails nem partilha dados entre utilizadores.</div></div>
-      <section class="metrics" id="metrics" aria-label="Indicadores"></section>
-      <section class="dash-detail-row"><div class="panel"><div class="panel-head"><h2 class="panel-title">Ideias por universo atribuído</h2><span class="panel-caption">Distribuição atual</span></div><div id="pillarBars" class="bar-list"></div></div></section>
-      <section aria-label="Todas as ideias"><div class="list-head"><h2>Todas as ideias <span id="listCount" style="font-size:12px;color:#90a1b1;font-weight:700"></span></h2><div class="list-controls"><label class="filter-control"><svg class="ico sm"><use href="#i-search"/></svg><input aria-label="Pesquisar ideias" id="searchIdeas" type="search" placeholder="Pesquisar ideias…" /></label><label class="filter-control"><select id="filterPillar" aria-label="Filtrar por universo"><option value="">Todos os pilares</option><option value="constructive">Engenharia de processos construtivos</option><option value="management">Processos de gestão</option><option value="research">Investigação e desenvolvimento</option></select></label><label class="filter-control"><select id="filterStatus" aria-label="Filtrar por estado"><option value="">Todos os estados</option><option value="Nova">Nova</option><option value="Em análise">Em análise</option><option value="Aprovada">Aprovada</option><option value="Implementada">Implementada</option><option value="Arquivada">Arquivada</option></select></label><button class="export-btn" id="exportCsv" type="button"><svg class="ico sm"><use href="#i-download"/></svg> Exportar</button></div></div><div class="panel"><div class="table-wrap" id="ideasTable"></div><div class="table-bottom"><span id="tableNote">Selecione uma ideia para ver os detalhes e atualizar o estado.</span></div></div></section>
+      <div class="demo-alert demo-only"><svg class="ico sm"><use href="#i-info"/></svg><div><strong>Versão de demonstração.</strong> As ideias e os estados ficam guardados exclusivamente neste navegador. Esta versão ainda não envia emails nem partilha dados entre utilizadores.</div></div>
+      <section aria-label="Todas as ideias"><div class="list-head"><h2>Todas as ideias <span id="listCount" style="font-size:12px;color:#90a1b1;font-weight:700"></span></h2><div class="list-controls"><label class="filter-control"><select id="filterPillar" aria-label="Filtrar por universo"><option value="">Todos os pilares</option><option value="constructive">Engenharia de processos construtivos</option><option value="management">Processos de gestão</option><option value="research">Investigação e desenvolvimento</option></select></label><label class="filter-control"><select id="filterStatus" aria-label="Filtrar por estado"><option value="">Todos os estados</option><option value="Nova">Nova</option><option value="Em análise">Em análise</option><option value="Aprovada">Aprovada</option><option value="Implementada">Implementada</option><option value="Arquivada">Arquivada</option></select></label></div></div><div class="panel"><div class="table-wrap" id="ideasTable"></div><div class="table-bottom"><span id="tableNote">Selecione uma ideia para ver os detalhes e atualizar o estado.</span></div></div></section>
     </main>
   </div>
   <div id="drawer-root"></div>
   <div id="toast-root" aria-live="polite"></div>
   <script>
     'use strict';
+    // ── Dados ────────────────────────────────────────────────────────────────
+    // Servida pelo servidor da app (server/server.mjs), a página recebe
+    // window.CASAIS_API e os dados ficam na base de dados partilhada.
+    // Aberta sozinha (GitHub Pages) é só demonstração: tudo fica neste
+    // navegador e por isso os avisos de demonstração ficam à vista.
+    const BACKEND_URL=window.CASAIS_API||'';
+    const REMOTE=!!BACKEND_URL;
     const icon = (name, cls='') => `<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
     // os 10 universos, um por mesa: o QR Code n.º N abre ?u=N
     const UNIVERSOS=['Equipa de Fórmula 1','Restaurante de alta cozinha','Companhia de teatro','Serviço de urgência','Controlo de tráfego aéreo','Estúdio de animação','Equipa de cibersegurança','Equipa de uma expedição polar','Arqueólogos numa escavação','Orquestra sinfónica'];
@@ -481,84 +476,142 @@
     const STATES=['Nova','Em análise','Selecionada para discussão'];
     const STORAGE_KEY='casais_ideias_universos_v1';
     const SERIAL_KEY='casais_ideias_universos_serial_v1';
+    const MEMBERS_KEY='casais_ideias_equipas_v1';
     const e = id => document.getElementById(id);
     const esc = value => String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     const fmtDate = iso=>{try{return new Intl.DateTimeFormat('pt-PT',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(iso))}catch{return '—'}};
     const volatileStorage=new Map();
     const safeGet = (key) => {try{return localStorage.getItem(key)}catch{return volatileStorage.has(key)?volatileStorage.get(key):null}};
     const safeSet = (key,value)=>{try{localStorage.setItem(key,value);return true}catch{volatileStorage.set(key,String(value));return true}};
-    function loadIdeas(){const s=safeGet(STORAGE_KEY);if(s===null)return [];try{const r=JSON.parse(s);return Array.isArray(r)?r:[]}catch{return []}}
+    const readList = key=>{const s=safeGet(key);if(s===null)return [];try{const r=JSON.parse(s);return Array.isArray(r)?r:[]}catch{return []}};
+
+    // A app só fala com os dados através deste objeto: remoto (servidor) ou local (demonstração).
+    const localStore={
+      async list(){return readList(STORAGE_KEY)},
+      async addIdea(idea){const next=Number(safeGet(SERIAL_KEY)||0)+1;const year=String(new Date().getFullYear()).slice(-2);const id=`CAS-${year}-${String(next).padStart(4,'0')}`;const all=readList(STORAGE_KEY);all.unshift({...idea,id,status:'Nova',createdAt:new Date().toISOString(),equipa:[{firstname:idea.firstname,lastname:idea.lastname,email:idea.email.toLowerCase(),role:'autor'}]});safeSet(STORAGE_KEY,JSON.stringify(all));safeSet(SERIAL_KEY,String(next));return id;},
+      async ideasOfMesa(n){return readList(STORAGE_KEY).filter(a=>Number(a.universo)===Number(n)).map(a=>({id:a.id,firstname:a.firstname,createdAt:a.createdAt}))},
+      async joinIdea(id,p){const all=readList(STORAGE_KEY);const a=all.find(i=>i.id===id);if(!a)throw new Error('Ideia não encontrada');a.equipa=a.equipa||[];const mail=p.email.toLowerCase();if(!a.equipa.some(m=>m.email===mail))a.equipa.push({...p,email:mail,role:'membro'});safeSet(STORAGE_KEY,JSON.stringify(all));},
+      async setStatus(id,status){const all=readList(STORAGE_KEY);const a=all.find(i=>i.id===id);if(a)a.status=status;safeSet(STORAGE_KEY,JSON.stringify(all));},
+      async login(){},
+    };
+    async function api(path,{method='GET',body}={}){
+      const res=await fetch(BACKEND_URL+path,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
+      const data=await res.json().catch(()=>null);
+      if(!res.ok||!data||data.ok!==true){const err=new Error(data?.error||'Falha no pedido');err.code=data?.code;err.status=res.status;throw err;}
+      return data;
+    }
+    const remoteStore={
+      async list(){return (await api('/admin/ideas')).ideas},
+      async addIdea(idea){return (await api('/ideas',{method:'POST',body:idea})).id},
+      async ideasOfMesa(n){return (await api(`/mesas/${encodeURIComponent(n)}/ideas`)).ideas},
+      async joinIdea(id,p){await api(`/ideas/${encodeURIComponent(id)}/join`,{method:'POST',body:p})},
+      async setStatus(id,status){await api(`/admin/ideas/${encodeURIComponent(id)}`,{method:'PATCH',body:{status}})},
+      async login(password){await api('/login',{method:'POST',body:{password}})},
+    };
+    const store=REMOTE?remoteStore:localStore;
+
     // universo vindo do QR Code (?u=1…10); sem ele, escolhe-se na identificação
-    const qrUni=(()=>{const n=Number(new URLSearchParams(location.search).get('u'));return Number.isInteger(n)&&n>=1&&n<=UNIVERSOS.length?n:null})();
-    let ideas=loadIdeas(), step=1, selectedId=null;
-    const emptyIdea=()=>({problema:'',inspiracao:'',mudanca:'',teste:'',porta1:'',porta2:'',equipa:''});
-    let form={universo:qrUni,firstname:'',lastname:'',email:'',...emptyIdea()};
-    const saveIdeas=()=>safeSet(STORAGE_KEY,JSON.stringify(ideas));
+    const params=new URLSearchParams(location.search);
+    const qrUni=(()=>{const n=Number(params.get('u'));return Number.isInteger(n)&&n>=1&&n<=UNIVERSOS.length?n:null})();
+    let ideas=[], mesaIdeas=[], step=1, selectedId=null, busy=false;
+    const emptyIdea=()=>({problema:'',inspiracao:'',mudanca:'',teste:'',porta1:'',porta2:''});
+    let form={universo:qrUni,firstname:'',lastname:'',email:'',role:'',...emptyIdea()};
+    document.querySelectorAll('.demo-only').forEach(el=>el.classList.toggle('hidden',REMOTE));
+    // com dados reais o painel abre-se pelo link …/#gestao (com palavra-passe), não a partir do formulário
+    if(REMOTE)e('openAdmin').classList.add('hidden');
     function toast(message,isError=false){const root=e('toast-root');root.innerHTML=`<div class="toast ${isError?'error':''}">${icon(isError?'info':'check','sm')}<span>${esc(message)}</span></div>`;clearTimeout(toast._timer);toast._timer=setTimeout(()=>root.innerHTML='',4200);}
+    function setBusy(btn,on){busy=on;if(btn)btn.disabled=on;}
     function setStep(next){step=next;renderStepper();renderStep();renderUniFooter();window.scrollTo({top:0,behavior:'smooth'});}
-    function renderStepper(){e('stepper').innerHTML=['Identificação','Sugestão','Concluído'].map((label,i)=>{const n=i+1,done=n<step,active=n===step;return `<div class="step ${done?'is-complete':''} ${active?'is-active':''}" ${active?'aria-current="step"':''}><span class="step-num">${done?icon('check','sm'):String(n).padStart(2,'0')}</span><span>${label}</span></div>`}).join('');}
-    function renderUniFooter(){const el=e('uniFooter');if(!el)return;el.hidden=!form.universo;el.innerHTML=form.universo?`<span>Universo atribuído</span><strong>${esc(uniLabel(form.universo))}</strong>`:'';}
+    function renderStepper(){const labels=['Registo',form.role==='membro'?'Juntar-me':'Sugestão','Concluído'];e('stepper').innerHTML=labels.map((label,i)=>{const n=i+1,done=n<step,active=n===step;return `<div class="step ${done?'is-complete':''} ${active?'is-active':''}" ${active?'aria-current="step"':''}><span class="step-num">${done?icon('check','sm'):String(n).padStart(2,'0')}</span><span>${label}</span></div>`}).join('');}
+    function renderUniFooter(){const el=e('uniFooter');if(!el)return;el.hidden=!form.universo;el.innerHTML=form.universo?`<span>Mesa ${form.universo} · Universo atribuído</span><strong>${esc(UNIVERSOS[form.universo-1])}</strong>`:'';}
+    const roleOpt=(value,title,text)=>`<label class="role-opt"><input type="radio" name="role" value="${value}" ${form.role===value?'checked':''} required /><span><strong>${title}</strong><small>${text}</small></span></label>`;
+    const hora=iso=>{try{return new Intl.DateTimeFormat('pt-PT',{hour:'2-digit',minute:'2-digit'}).format(new Date(iso))}catch{return ''}};
     function renderStep(){
       const mount=e('form-content'); mount.className='form-content'+(step===2?' compact':'');
       if(step===1){
-        const uniField=qrUni?'':`<div class="field"><label for="universo">Universo atribuído</label><select id="universo" required><option value="">Escolham o universo da vossa mesa</option>${UNIVERSOS.map((u,i)=>`<option value="${i+1}" ${form.universo===i+1?'selected':''}>${esc(uniLabel(i+1))}</option>`).join('')}</select></div>`;
-        mount.innerHTML=`<div class="form-inner"><h2 class="form-h2">Identificação</h2><form id="identityForm">${uniField}<div class="field-row"><div class="field"><label for="firstname">Primeiro nome</label><input id="firstname" name="given-name" autocomplete="given-name" maxlength="65" value="${esc(form.firstname)}" required /></div><div class="field"><label for="lastname">Último nome</label><input id="lastname" name="family-name" autocomplete="family-name" maxlength="65" value="${esc(form.lastname)}" required /></div></div><div class="field"><label for="email">Email profissional</label><input id="email" name="email" autocomplete="email" type="email" maxlength="160" placeholder="nome@empresa.pt" value="${esc(form.email)}" required /></div><div class="action-row"><div class="form-fineprint">${icon('shield')}<span>Apenas uma pessoa do grupo partilha a sugestão; as outras ficam associadas à equipa.</span></div><button class="primary-btn" type="submit">Continuar ${icon('arrow-right')}</button></div></form></div>`;
+        const uniField=qrUni?'':`<div class="field"><label for="universo">Mesa e universo atribuído</label><select id="universo" required><option value="">Escolham a vossa mesa</option>${UNIVERSOS.map((u,i)=>`<option value="${i+1}" ${form.universo===i+1?'selected':''}>${esc(uniLabel(i+1))}</option>`).join('')}</select></div>`;
+        mount.innerHTML=`<div class="form-inner"><h2 class="form-h2">Registo</h2><p class="form-desc">Todos os elementos da equipa se registam com o seu nome e email. Só uma pessoa escreve a sugestão; as outras juntam-se a ela.</p><form id="identityForm">${uniField}<div class="field-row"><div class="field"><label for="firstname">Primeiro nome</label><input id="firstname" name="given-name" autocomplete="given-name" maxlength="65" value="${esc(form.firstname)}" required /></div><div class="field"><label for="lastname">Último nome</label><input id="lastname" name="family-name" autocomplete="family-name" maxlength="65" value="${esc(form.lastname)}" required /></div></div><div class="field"><label for="email">Email profissional</label><input id="email" name="email" autocomplete="email" type="email" maxlength="160" placeholder="nome@empresa.pt" value="${esc(form.email)}" required /></div><fieldset class="role-group"><legend class="group-label">Na vossa equipa</legend>${roleOpt('autor','Sou eu quem escreve a sugestão','Preencho a sugestão em nome da equipa.')}${roleOpt('membro','Junto-me à sugestão da equipa','Outra pessoa da mesa escreve; eu fico registado nela.')}</fieldset><!-- RGPD: texto de proteção de dados por preencher pela Casais/Magma (não inventar texto legal) --><p class="form-fineprint rgpd-pendente">${icon('shield')}<span>[Informação sobre proteção de dados: por preencher pela Casais/Magma]</span></p><div class="action-row"><span></span><button class="primary-btn" id="identityBtn" type="submit">Continuar ${icon('arrow-right')}</button></div></form></div>`;
         e('universo')?.addEventListener('change',ev=>{form.universo=Number(ev.target.value)||null;renderUniFooter();});
-        e('identityForm').addEventListener('submit',ev=>{ev.preventDefault();form.firstname=e('firstname').value.trim();form.lastname=e('lastname').value.trim();form.email=e('email').value.trim();if(!qrUni)form.universo=Number(e('universo').value)||null;if(!form.universo||!form.firstname||!form.lastname||!form.email){toast('Preencham os campos obrigatórios.',true);return;}setStep(2);});
+        mount.querySelectorAll('input[name="role"]').forEach(r=>r.addEventListener('change',()=>{form.role=r.value;renderStepper();}));
+        e('identityForm').addEventListener('submit',submitIdentity);
+      } else if(step===2&&form.role==='membro'){
+        const list=mesaIdeas.length?`<div class="join-list">${mesaIdeas.map(a=>`<button type="button" class="join-item" data-join="${esc(a.id)}"><span><strong>Ideia ${esc(a.id)}</strong><small>Enviada por ${esc(a.firstname)}${a.createdAt?` às ${esc(hora(a.createdAt))}`:''}</small></span><span class="join-cta">Juntar-me ${icon('arrow-right','sm')}</span></button>`).join('')}</div>`:`<div class="join-empty"><strong>A sugestão da mesa ${esc(form.universo)} ainda não foi enviada.</strong><p>Esperem que quem está a escrever carregue em «Partilhar ideia» e tentem de novo.</p></div>`;
+        mount.innerHTML=`<div class="form-inner"><h2 class="form-h2">Juntar-me à sugestão</h2><p class="form-desc">${mesaIdeas.length>1?'Escolham a sugestão da vossa equipa.':'Confirmem que é a sugestão da vossa equipa.'}</p>${list}<div class="action-row"><button class="secondary-btn" type="button" id="backToIdentity">${icon('arrow-left','sm')} Voltar</button><button class="primary-btn" type="button" id="refreshMesa">${mesaIdeas.length?'Atualizar lista':'Tentar de novo'} ${icon('arrow-right')}</button></div></div>`;
+        e('backToIdentity').addEventListener('click',()=>setStep(1));
+        e('refreshMesa').addEventListener('click',loadMesa);
+        mount.querySelectorAll('[data-join]').forEach(b=>b.addEventListener('click',()=>joinIdea(b.dataset.join,b)));
       } else if(step===2){
-        mount.innerHTML=`<div class="form-inner"><h2 class="form-h2">Sugestão</h2><form id="ideaForm">${CAMPOS.map((c,i)=>`<div class="field q-field"><label for="q-${c.key}">${i+1}. ${esc(c.titulo)}</label><p class="q-help">${esc(c.texto)}<br><strong>${esc(c.pergunta)}</strong></p><textarea id="q-${c.key}" maxlength="4000" rows="4" required>${esc(form[c.key])}</textarea></div>`).join('')}<div class="field"><label>Se a Administração quiser saber mais sobre a aplicação da ideia, quem são os porta-vozes do grupo?</label><div class="field-row"><input id="porta1" maxlength="120" aria-label="Porta-voz 1" placeholder="Nome do porta-voz" value="${esc(form.porta1)}" required /><input id="porta2" maxlength="120" aria-label="Porta-voz 2" placeholder="Nome do porta-voz" value="${esc(form.porta2)}" /></div></div><div class="field"><label for="equipa">Elementos da equipa <span class="optional">Um nome por linha</span></label><textarea id="equipa" maxlength="2000" rows="5">${esc(form.equipa)}</textarea></div><div class="action-row"><button class="secondary-btn" type="button" id="backToIdentity">${icon('arrow-left','sm')} Voltar</button><button class="primary-btn" id="submitIdea" type="submit">Partilhar ideia ${icon('arrow-right')}</button></div></form></div>`;
+        mount.innerHTML=`<div class="form-inner"><h2 class="form-h2">Sugestão</h2><form id="ideaForm">${CAMPOS.map((c,i)=>`<div class="field q-field"><label for="q-${c.key}">${i+1}. ${esc(c.titulo)}</label><p class="q-help">${esc(c.texto)}<br><strong>${esc(c.pergunta)}</strong></p><textarea id="q-${c.key}" maxlength="4000" rows="4" required>${esc(form[c.key])}</textarea></div>`).join('')}<div class="field"><label>Se a Administração quiser saber mais sobre a aplicação da ideia, quem são os porta-vozes do grupo?</label><div class="field-row"><input id="porta1" maxlength="120" aria-label="Porta-voz 1" placeholder="Nome do porta-voz" value="${esc(form.porta1)}" required /><input id="porta2" maxlength="120" aria-label="Porta-voz 2" placeholder="Nome do porta-voz" value="${esc(form.porta2)}" /></div></div><div class="action-row"><button class="secondary-btn" type="button" id="backToIdentity">${icon('arrow-left','sm')} Voltar</button><button class="primary-btn" id="submitIdea" type="submit">Partilhar ideia ${icon('arrow-right')}</button></div></form></div>`;
         e('backToIdentity').addEventListener('click',()=>{keepIdeaFields();setStep(1);});
         e('ideaForm').addEventListener('submit',submitForm);
+      } else if(form.role==='membro'){
+        mount.innerHTML=`<div class="form-inner"><div class="success-card"><div class="success-mark">${icon('check','lg')}</div><div class="form-kicker">REGISTO FEITO</div><h2 class="form-h2" style="margin-bottom:17px">Juntaste-te à sugestão da tua equipa.</h2><p class="form-desc" style="margin:0 0 24px">O teu nome e email ficaram associados à ideia ${esc(form.lastJoined||'')}. Muito obrigado.</p><button class="secondary-btn" type="button" id="registerAnother">${icon('plus','sm')} Registar outra pessoa neste telemóvel</button></div></div>`;
+        e('registerAnother').addEventListener('click',restart);
       } else {
-        mount.innerHTML=`<div class="form-inner"><div class="success-card"><div class="success-mark">${icon('check','lg')}</div><div class="form-kicker">IDEIA PARTILHADA</div><h2 class="form-h2" style="margin-bottom:17px">Obrigado por partilharem a vossa ideia.</h2><p class="form-desc" style="margin:0 0 24px">Será analisada e daremos feedback logo que possível.<br>Muito obrigado.</p><div class="ref-box"><div><small>Referência da ideia</small><strong>${esc(form.lastSubmitted||'—')}</strong></div></div></div></div>`;
+        mount.innerHTML=`<div class="form-inner"><div class="success-card"><div class="success-mark">${icon('check','lg')}</div><div class="form-kicker">IDEIA PARTILHADA</div><h2 class="form-h2" style="margin-bottom:17px">Obrigado por partilharem a vossa ideia.</h2><p class="form-desc" style="margin:0 0 24px">Será analisada e daremos feedback logo que possível.<br>Muito obrigado.</p><div class="ref-box"><div><small>Referência da ideia</small><strong>${esc(form.lastSubmitted||'—')}</strong></div></div><p class="form-desc" style="margin:0">Agora cada elemento da mesa lê o QR Code, regista-se e escolhe «Junto-me à sugestão da equipa».</p><button class="secondary-btn" type="button" id="registerAnother">${icon('plus','sm')} Registar outra pessoa neste telemóvel</button></div></div>`;
+        e('registerAnother').addEventListener('click',()=>{restart();form.role='membro';renderStep();});
       }
     }
-    function keepIdeaFields(){CAMPOS.forEach(c=>form[c.key]=e('q-'+c.key).value.trim());form.porta1=e('porta1').value.trim();form.porta2=e('porta2').value.trim();form.equipa=e('equipa').value.trim();}
-    function submitForm(ev){ev.preventDefault();keepIdeaFields();if(CAMPOS.some(c=>!form[c.key])||!form.porta1){toast('Preencham os quatro campos e pelo menos um porta-voz.',true);return;}
-      const old=Number(safeGet(SERIAL_KEY)||0);const next=old+1;const year=String(new Date().getFullYear()).slice(-2);const id=`CAS-${year}-${String(next).padStart(4,'0')}`;
-      const idea={id,universo:form.universo,firstname:form.firstname,lastname:form.lastname,email:form.email,problema:form.problema,inspiracao:form.inspiracao,mudanca:form.mudanca,teste:form.teste,portaVozes:[form.porta1,form.porta2].filter(Boolean),equipa:form.equipa.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),status:'Nova',createdAt:new Date().toISOString()};
-      ideas.unshift(idea);saveIdeas();safeSet(SERIAL_KEY,String(next));form={...form,...emptyIdea(),lastSubmitted:id};setStep(3);
+    function restart(){form={universo:qrUni||form.universo,firstname:'',lastname:'',email:'',role:'',...emptyIdea()};setStep(1);}
+    const pessoa=()=>({firstname:form.firstname,lastname:form.lastname,email:form.email});
+    async function loadMesa(){const btn=e('refreshMesa');setBusy(btn,true);
+      try{mesaIdeas=await store.ideasOfMesa(form.universo);}catch{toast('Não foi possível ver as sugestões da mesa. Verifiquem a ligação e tentem de novo.',true);setBusy(btn,false);return false;}
+      setBusy(btn,false);if(step===2)renderStep();return true;}
+    async function submitIdentity(ev){ev.preventDefault();if(busy)return;
+      form.firstname=e('firstname').value.trim();form.lastname=e('lastname').value.trim();form.email=e('email').value.trim();if(!qrUni)form.universo=Number(e('universo').value)||null;
+      form.role=(e('identityForm').querySelector('input[name="role"]:checked')||{}).value||'';
+      if(!form.universo||!form.firstname||!form.lastname||!form.email||!form.role){toast('Preencham os campos obrigatórios.',true);return;}
+      if(!e('email').checkValidity()){toast('O email não parece válido.',true);return;}
+      if(form.role==='membro'){const btn=e('identityBtn');setBusy(btn,true);const ok=await loadMesa();setBusy(btn,false);if(!ok)return;}
+      setStep(2);
+    }
+    async function joinIdea(id,btn){if(busy)return;setBusy(btn,true);
+      try{await store.joinIdea(id,pessoa());}catch{toast('Não foi possível juntar-te à ideia. Verifiquem a ligação e tentem de novo.',true);setBusy(btn,false);return;}
+      setBusy(btn,false);form.lastJoined=id;setStep(3);
+    }
+    function keepIdeaFields(){CAMPOS.forEach(c=>form[c.key]=e('q-'+c.key).value.trim());form.porta1=e('porta1').value.trim();form.porta2=e('porta2').value.trim();}
+    async function submitForm(ev){ev.preventDefault();if(busy)return;keepIdeaFields();if(CAMPOS.some(c=>!form[c.key])||!form.porta1){toast('Preencham os quatro campos e pelo menos um porta-voz.',true);return;}
+      const idea={universo:form.universo,...pessoa(),problema:form.problema,inspiracao:form.inspiracao,mudanca:form.mudanca,teste:form.teste,portaVozes:[form.porta1,form.porta2].filter(Boolean)};
+      const btn=e('submitIdea');setBusy(btn,true);
+      let id;try{id=await store.addIdea(idea);}catch{toast('Não foi possível enviar a ideia. O texto continua aqui: verifiquem a ligação e tentem de novo.',true);setBusy(btn,false);return;}
+      setBusy(btn,false);form={...form,...emptyIdea(),lastSubmitted:id};setStep(3);
     }
     function showView(view){const admin=view==='gestao';e('participant-screen').classList.toggle('hidden',admin);e('management-screen').classList.toggle('hidden',!admin);document.title=(admin?'Painel de gestão':'Sugestões')+' · CASAIS';if(admin)renderAdmin();window.scrollTo({top:0,behavior:'auto'});}
     function route(view){history.replaceState(null,'',location.pathname+location.search+'#'+view);showView(view);}
     const resumo=a=>{const t=String(a.problema||'').replace(/\s+/g,' ').trim();return t.length>90?t.slice(0,90)+'…':t||'—'};
-    function renderAdmin(){ideas=loadIdeas();const d=new Intl.DateTimeFormat('pt-PT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());e('todayDate').textContent=d.charAt(0).toUpperCase()+d.slice(1);
-      const count=status=>ideas.filter(a=>a.status===status).length;
-      const metrics=[{title:'Todas as ideias',value:ideas.length,icon:'lightbulb',color:''},{title:'Novas',value:count('Nova'),icon:'clock',color:'gold'},{title:'Em análise',value:count('Em análise'),icon:'chart',color:'violet'},{title:'Selecionadas para discussão',value:count('Selecionada para discussão'),icon:'check',color:'mint'}];
-      e('metrics').innerHTML=metrics.map(m=>`<article class="metric"><div class="label"><span>${m.title}</span><span class="micon ${m.color}">${icon(m.icon,'sm')}</span></div><strong>${m.value}</strong><small>${m.value===1?'ideia':'ideias'}</small></article>`).join('');
-      const countU=n=>ideas.filter(a=>a.universo===n).length;const max=Math.max(1,...UNIVERSOS.map((_,i)=>countU(i+1)));
-      e('pillarBars').innerHTML=UNIVERSOS.map((u,i)=>`<div class="bar-row"><span class="bar-row-label" title="${esc(u)}">${i+1} · ${esc(u)}</span><div class="bar-track"><div class="bar-fill" style="width:${countU(i+1)/max*100}%"></div></div><span class="bar-count">${countU(i+1)}</span></div>`).join('');renderTable();}
-    function filteredIdeas(){const query=e('searchIdeas').value.toLocaleLowerCase('pt-PT').trim();const uni=Number(e('filterPillar').value)||null,status=e('filterStatus').value;return ideas.filter(a=>(!uni||a.universo===uni)&&(!status||a.status===status)&&(!query||[a.id,a.problema,a.inspiracao,a.mudanca,a.teste,a.firstname,a.lastname,...(a.portaVozes||[]),...(a.equipa||[])].join(' ').toLocaleLowerCase('pt-PT').includes(query))).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));}
+    const teamOf=a=>a.equipa||[];
+    async function renderAdmin(){const d=new Intl.DateTimeFormat('pt-PT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());e('todayDate').textContent=d.charAt(0).toUpperCase()+d.slice(1);
+      try{ideas=await store.list();}
+      catch(err){if(err.status===401){renderLogin();return;}e('ideasTable').innerHTML=`<div class="empty-state"><strong>Não foi possível carregar as ideias.</strong><p>Verifiquem a ligação e atualizem a página.</p></div>`;return;}
+      renderTable();}
+    function renderLogin(wrong=false){e('listCount').textContent='';e('tableNote').textContent='';e('ideasTable').innerHTML=`<form class="empty-state login-box" id="loginForm"><div class="empty-icon">${icon('shield','lg')}</div><strong>Painel reservado</strong><p>${wrong?'Palavra-passe errada. ':''}Introduza a palavra-passe de gestão.</p><div class="field"><input id="adminPassword" type="password" autocomplete="current-password" aria-label="Palavra-passe de gestão" required /></div><button class="dash-btn" type="submit">Entrar</button></form>`;
+      e('adminPassword').focus();
+      e('loginForm').addEventListener('submit',async ev=>{ev.preventDefault();try{await store.login(e('adminPassword').value);}catch(err){if(err.status===401){renderLogin(true);return;}toast(err.status===429?'Demasiadas tentativas. Tentem daqui a um minuto.':'Não foi possível entrar.',true);return;}renderAdmin();});}
+    function filteredIdeas(){const uni=Number(e('filterPillar').value)||null,status=e('filterStatus').value;return ideas.filter(a=>(!uni||Number(a.universo)===uni)&&(!status||a.status===status)).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));}
     function statusCls(status){return {'Nova':'new','Em análise':'analysis','Selecionada para discussão':'approved'}[status]||'new';}
     function statusBadge(status){return `<span class="status-chip ${statusCls(status)}">${esc(status)}</span>`;}
     function renderTable(){const rows=filteredIdeas();e('listCount').textContent=`(${rows.length})`;e('tableNote').textContent=`A apresentar ${rows.length} de ${ideas.length} ideias. Selecione uma linha para ver o detalhe.`;
       if(rows.length===0){e('ideasTable').innerHTML=`<div class="empty-state"><div class="empty-icon">${icon('lightbulb','lg')}</div><strong>Ainda não existem ideias nesta vista.</strong></div>`;return;}
-      e('ideasTable').innerHTML=`<table class="ideas-table"><thead><tr><th>Ideias</th><th>Universo atribuído</th><th>Data</th><th>Estado</th><th aria-label="Abrir"></th></tr></thead><tbody>${rows.map(a=>`<tr tabindex="0" role="button" aria-label="Abrir ideia ${esc(a.id)}" data-open="${esc(a.id)}"><td><div class="table-idea"><strong>${esc(resumo(a))}</strong><small>${esc(a.id)}</small></div></td><td>${esc(uniLabel(a.universo))}</td><td>${esc(fmtDate(a.createdAt))}</td><td>${statusBadge(a.status)}</td><td><span class="row-open">${icon('arrow-right','sm')}</span></td></tr>`).join('')}</tbody></table>`;
+      e('ideasTable').innerHTML=`<table class="ideas-table"><thead><tr><th>Ideias</th><th>Universo atribuído</th><th>Equipa</th><th>Data</th><th>Estado</th><th aria-label="Abrir"></th></tr></thead><tbody>${rows.map(a=>`<tr tabindex="0" role="button" aria-label="Abrir ideia ${esc(a.id)}" data-open="${esc(a.id)}"><td class="c-idea"><div class="table-idea"><strong>${esc(resumo(a))}</strong><small>${esc(a.id)}</small></div></td><td class="c-uni">${esc(uniLabel(a.universo))}</td><td class="c-team" data-label="Equipa">${teamOf(a).length}</td><td class="c-date">${esc(fmtDate(a.createdAt))}</td><td class="c-status">${statusBadge(a.status)}</td><td class="c-open"><span class="row-open">${icon('arrow-right','sm')}</span></td></tr>`).join('')}</tbody></table>`;
       e('ideasTable').querySelectorAll('[data-open]').forEach(row=>{row.addEventListener('click',()=>openDetail(row.dataset.open));row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail(row.dataset.open);}})});
     }
     const lista=items=>items?.length?`<ul class="people">${items.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:'<p>—</p>';
+    const equipaLista=team=>team.length?`<ul class="people">${team.map(m=>`<li>${esc(`${m.firstname} ${m.lastname}`)} · <a href="mailto:${esc(m.email)}">${esc(m.email)}</a>${m.role==='autor'?' <span class="sample-label">escreveu</span>':''}</li>`).join('')}</ul>`:'<p>—</p>';
     function openDetail(id){const a=ideas.find(i=>i.id===id);if(!a)return;selectedId=id;
-      e('drawer-root').innerHTML=`<div class="dialog-backdrop" id="dialogBackdrop"><section class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="drawer-top"><small>IDEIA · ${esc(a.id)}</small><button class="close-btn" type="button" id="closeDetail" aria-label="Fechar detalhe">${icon('close')}</button></div><div class="drawer-body"><div>${statusBadge(a.status)}</div><h2 id="detailTitle">${esc(uniLabel(a.universo))}</h2><dl class="drawer-meta"><div><dt>Partilhada por</dt><dd>${esc(`${a.firstname} ${a.lastname}`)}</dd></div><div><dt>Email</dt><dd>${esc(a.email)}</dd></div><div><dt>Data</dt><dd>${esc(fmtDate(a.createdAt))}</dd></div></dl>${CAMPOS.map((c,i)=>`<div class="drawer-section"><h3>${i+1}. ${esc(c.titulo)}</h3><p>${esc(a[c.key])}</p></div>`).join('')}<div class="drawer-section"><h3>Porta-voz(es) da equipa</h3>${lista(a.portaVozes)}</div><div class="drawer-section"><h3>Elementos da equipa</h3>${lista(a.equipa)}</div><div class="status-editor"><label for="editStatus">Estado da ideia</label><select id="editStatus">${STATES.map(s=>`<option value="${s}" ${a.status===s?'selected':''}>${s}</option>`).join('')}</select><button type="button" class="dash-btn" id="saveStatus">${icon('check','sm')} Guardar novo estado</button></div></div></section></div>`;
+      e('drawer-root').innerHTML=`<div class="dialog-backdrop" id="dialogBackdrop"><section class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="drawer-top"><small>IDEIA · ${esc(a.id)}</small><button class="close-btn" type="button" id="closeDetail" aria-label="Fechar detalhe">${icon('close')}</button></div><div class="drawer-body"><div>${statusBadge(a.status)}</div><h2 id="detailTitle">${esc(uniLabel(a.universo))}</h2><dl class="drawer-meta"><div><dt>Partilhada por</dt><dd>${esc(`${a.firstname} ${a.lastname}`)}</dd></div><div><dt>Email</dt><dd>${esc(a.email)}</dd></div><div><dt>Data</dt><dd>${esc(fmtDate(a.createdAt))}</dd></div></dl>${CAMPOS.map((c,i)=>`<div class="drawer-section"><h3>${i+1}. ${esc(c.titulo)}</h3><p>${esc(a[c.key])}</p></div>`).join('')}<div class="drawer-section"><h3>Porta-voz(es) da equipa</h3>${lista(a.portaVozes)}</div><div class="drawer-section"><h3>Elementos da equipa (${teamOf(a).length})</h3>${equipaLista(teamOf(a))}</div><div class="status-editor"><label for="editStatus">Estado da ideia</label><select id="editStatus">${STATES.map(s=>`<option value="${s}" ${a.status===s?'selected':''}>${s}</option>`).join('')}</select><button type="button" class="dash-btn" id="saveStatus">${icon('check','sm')} Guardar novo estado</button></div></div></section></div>`;
       e('closeDetail').addEventListener('click',closeDetail);e('dialogBackdrop').addEventListener('click',ev=>{if(ev.target.id==='dialogBackdrop')closeDetail();});
-      e('saveStatus').addEventListener('click',()=>{a.status=e('editStatus').value;saveIdeas();renderAdmin();openDetail(id);toast('Estado atualizado.');});
+      e('saveStatus').addEventListener('click',async()=>{const btn=e('saveStatus');btn.disabled=true;try{await store.setStatus(id,e('editStatus').value);}catch{toast('Não foi possível guardar o estado.',true);btn.disabled=false;return;}await renderAdmin();openDetail(id);toast('Estado atualizado.');});
       e('closeDetail').focus();document.body.style.overflow='hidden';
     }
     function closeDetail(){e('drawer-root').innerHTML='';document.body.style.overflow='';selectedId=null;}
-    function exportCsv(){const rows=filteredIdeas();if(!rows.length){toast('Não há ideias para exportar.',true);return;}const headers=['Referência','Universo atribuído','Data','Estado','Partilhada por','Email','1. O problema','2. A inspiração','3. A mudança','4. O teste','Porta-voz(es)','Elementos da equipa'];
-      const csvGuard=value=>{let s=String(value??'').replace(/\r?\n/g,' ');if(/^[\s]*[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
-      const lines=[headers,...rows.map(a=>[a.id,uniLabel(a.universo),fmtDate(a.createdAt),a.status,`${a.firstname} ${a.lastname}`,a.email,a.problema,a.inspiracao,a.mudanca,a.teste,(a.portaVozes||[]).join(', '),(a.equipa||[]).join(', ')])];
-      const csv='﻿'+lines.map(r=>r.map(csvGuard).join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download=`casais-ideias-${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast(`${rows.length} ideias exportadas.`);
-    }
     e('filterPillar').innerHTML='<option value="">Todos os universos</option>'+UNIVERSOS.map((u,i)=>`<option value="${i+1}">${esc(uniLabel(i+1))}</option>`).join('');
     e('filterStatus').innerHTML='<option value="">Todos os estados</option>'+STATES.map(s=>`<option value="${s}">${s}</option>`).join('');
     e('openAdmin').addEventListener('click',()=>route('gestao'));
     e('sideDashboard').addEventListener('click',()=>renderAdmin());
-    e('sideNewIdea').addEventListener('click',()=>{setStep(1);route('participar')});
-    e('dashNewIdea').addEventListener('click',()=>{setStep(1);route('participar')});
-    e('searchIdeas').addEventListener('input',renderTable);
+    e('sideNewIdea').addEventListener('click',()=>{restart();route('participar')});
+    e('dashNewIdea').addEventListener('click',()=>{restart();route('participar')});
     e('filterPillar').addEventListener('change',renderTable);
     e('filterStatus').addEventListener('change',renderTable);
-    e('exportCsv').addEventListener('click',exportCsv);
     window.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&selectedId)closeDetail();});
     window.addEventListener('hashchange',()=>showView(location.hash==='#gestao'?'gestao':'participar'));
     renderStepper();renderStep();renderUniFooter();showView(location.hash==='#gestao'?'gestao':'participar');
