@@ -1,6 +1,6 @@
 // Servidor da app de ideias do Grupo Casais: serve o index.html e uma API JSON.
 // Dados em SQLite (node:sqlite, sem dependências) em DATA_DIR (/data no Docker).
-// Painel protegido por ADMIN_PASSWORD (variável de ambiente) com cookie httpOnly.
+// Painel em /admin, protegido por ADMIN_USER + ADMIN_PASSWORD (variáveis de ambiente) com cookie httpOnly.
 import { createServer } from 'node:http'
 import { readFileSync, mkdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -11,6 +11,7 @@ import { DatabaseSync } from 'node:sqlite'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const PORT = Number(process.env.PORT || 3000)
 const DATA_DIR = process.env.DATA_DIR || '/data'
+const ADMIN_USER = process.env.ADMIN_USER || ''
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || ''
 // atrás do proxy do Coolify o IP real vem em X-Forwarded-For
 const TRUST_PROXY = process.env.TRUST_PROXY !== '0'
@@ -81,7 +82,7 @@ setInterval(() => { const now = Date.now(); for (const [k, b] of buckets) if (no
 const clientIp = (req) => (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || '?'
 
 // ── sessão do painel: cookie assinado com uma chave derivada da palavra-passe ─
-const sessionKey = createHash('sha256').update('casais-ideias:' + ADMIN_PASSWORD).digest()
+const sessionKey = createHash('sha256').update('casais-ideias:' + ADMIN_USER + ':' + ADMIN_PASSWORD).digest()
 const sign = (exp) => createHmac('sha256', sessionKey).update(String(exp)).digest('base64url')
 function isAdmin(req) {
   if (!ADMIN_PASSWORD) return false
@@ -93,9 +94,15 @@ function isAdmin(req) {
 function sessionCookie(value, maxAge) {
   return `casais_sessao=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${COOKIE_SECURE ? '; Secure' : ''}`
 }
-function passwordOk(given) {
-  const a = createHash('sha256').update(String(given)).digest(), b = createHash('sha256').update(ADMIN_PASSWORD).digest()
-  return !!ADMIN_PASSWORD && timingSafeEqual(a, b)
+function same(given, expected) {
+  const a = createHash('sha256').update(String(given)).digest(), b = createHash('sha256').update(expected).digest()
+  return timingSafeEqual(a, b)
+}
+// sem ADMIN_USER definido só conta a palavra-passe
+function credentialsOk(user, password) {
+  if (!ADMIN_PASSWORD) return false
+  const userOk = ADMIN_USER ? same(String(user).trim().toLowerCase(), ADMIN_USER.toLowerCase()) : true
+  return same(password, ADMIN_PASSWORD) && userOk
 }
 
 // ── operações ────────────────────────────────────────────────────────────────
@@ -173,7 +180,7 @@ async function handle(req, res) {
   const url = new URL(req.url, 'http://x')
   const path = url.pathname, ip = clientIp(req), method = req.method
   if (path === '/healthz') { db.prepare('SELECT 1').get(); return send(res, 200, { ok: true }) }
-  if ((path === '/' || path === '/index.html') && (method === 'GET' || method === 'HEAD')) return send(res, 200, INDEX)
+  if ((path === '/' || path === '/index.html' || path === '/admin' || path === '/admin/') && (method === 'GET' || method === 'HEAD')) return send(res, 200, INDEX)
   if (!path.startsWith('/api/')) return send(res, 404, { ok: false, error: 'Não encontrado' })
   // pedidos de escrita só da própria página (o cookie já é SameSite=Strict)
   if (method !== 'GET' && req.headers.origin) {
@@ -188,7 +195,7 @@ async function handle(req, res) {
   if (method === 'POST' && path === '/api/login') {
     rateLimit(ip, 'login', 10, 60_000)
     const b = await readJson(req)
-    if (!passwordOk(b.password || '')) throw new HttpError(401, 'Palavra-passe errada', 'AUTH')
+    if (!credentialsOk(b.user || '', b.password || '')) throw new HttpError(401, 'Utilizador ou palavra-passe errados', 'AUTH')
     const exp = Date.now() + SESSION_HOURS * 3600_000
     return send(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(`${exp}.${sign(exp)}`, SESSION_HOURS * 3600) })
   }

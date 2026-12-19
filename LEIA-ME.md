@@ -9,7 +9,7 @@ Uma página (`index.html`) e um servidor pequeno (`server/server.mjs`, Node 24, 
 
 - Cada mesa tem um QR Code `…/?u=N` (N = 1…10, o número da mesa e do universo).
 - Todos os elementos da mesa leem o QR e registam-se (nome + email). Um escolhe «Sou eu quem escreve a sugestão» e preenche-a; os outros escolhem «Junto-me à sugestão da equipa» e juntam-se à ideia da mesa (o mesmo email não se repete).
-- Painel: `…/#gestao`, com a palavra-passe de gestão (`ADMIN_PASSWORD`). A sessão dura 12 horas (cookie httpOnly).
+- Painel: `…/admin`, com utilizador (`ADMIN_USER`) e palavra-passe (`ADMIN_PASSWORD`). A sessão dura 12 horas (cookie httpOnly).
 
 API: `POST /api/ideas`, `POST /api/ideas/:ref/join`, `GET /api/mesas/:n/ideas` (só referência, primeiro nome e hora), `POST /api/login`, `GET /api/admin/ideas`, `PATCH /api/admin/ideas/:ref`. Saúde: `GET /healthz`.
 
@@ -18,12 +18,13 @@ API: `POST /api/ideas`, `POST /api/ideas/:ref/join`, `GET /api/mesas/:n/ideas` (
 1. **Nova aplicação**: Projects → (projeto) → + New → Public/Private Repository (GitHub App) → `flavioterto/casais-ideias`, ramo `main`.
 2. **Build Pack: Dockerfile** (o `Dockerfile` está na raiz). Porta exposta: `3000`.
 3. **Variáveis de ambiente**:
-   - `ADMIN_PASSWORD` = uma palavra-passe forte (12+ caracteres). Marcar como secreta. Sem ela o painel fica fechado.
+   - `ADMIN_USER` = nome de utilizador do painel.
+   - `ADMIN_PASSWORD` = palavra-passe do painel (10+ caracteres). Marcar como secreta. Sem ela o painel fica fechado.
    - (opcional) `COOKIE_SECURE=1` (é o valor por omissão; só se põe `0` para testes em http).
 4. **Armazenamento persistente**: Storages → + Add → Volume, destino `/data`. Sem isto os dados perdem-se em cada deploy.
 5. **Domínio**: em Domains pôr `https://DOMINIO` (e `https://www.DOMINIO` se quiserem). Lembrar: os Domains só se aplicam com **Redeploy**.
 6. **DNS** (no registo do domínio comprado): registo **A** de `@` → `147.79.100.76` (IP do servidor do Coolify; confirmar que é o servidor onde a app fica) e, se houver `www`, **CNAME** `www` → `DOMINIO`. Esperar a propagação; o Coolify emite o certificado HTTPS sozinho.
-7. **Deploy** e confirmar: `https://DOMINIO/healthz` devolve `{"ok":true}`; abrir `https://DOMINIO/?u=1`, enviar uma ideia de teste, abrir `https://DOMINIO/#gestao` noutro aparelho e ver a ideia.
+7. **Deploy** e confirmar: `https://DOMINIO/healthz` devolve `{"ok":true}`; abrir `https://DOMINIO/?u=1`, enviar uma ideia de teste, abrir `https://DOMINIO/admin` noutro aparelho e ver a ideia.
 8. **QR Codes finais**: só depois do domínio estar no ar:
    `python ferramentas/gerar-qr.py https://DOMINIO/ ~/Downloads/casais-qr/final`
    (precisa de `pip install segno pillow reportlab zxing-cpp`; o script lê cada QR e confirma o URL).

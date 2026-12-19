@@ -506,7 +506,7 @@
       async ideasOfMesa(n){return (await api(`/mesas/${encodeURIComponent(n)}/ideas`)).ideas},
       async joinIdea(id,p){await api(`/ideas/${encodeURIComponent(id)}/join`,{method:'POST',body:p})},
       async setStatus(id,status){await api(`/admin/ideas/${encodeURIComponent(id)}`,{method:'PATCH',body:{status}})},
-      async login(password){await api('/login',{method:'POST',body:{password}})},
+      async login(user,password){await api('/login',{method:'POST',body:{user,password}})},
     };
     const store=REMOTE?remoteStore:localStore;
 
@@ -517,7 +517,7 @@
     const emptyIdea=()=>({problema:'',inspiracao:'',mudanca:'',teste:'',porta1:'',porta2:''});
     let form={universo:qrUni,firstname:'',lastname:'',email:'',role:'',...emptyIdea()};
     document.querySelectorAll('.demo-only').forEach(el=>el.classList.toggle('hidden',REMOTE));
-    // com dados reais o painel abre-se pelo link …/#gestao (com palavra-passe), não a partir do formulário
+    // com dados reais o painel abre-se em …/admin (utilizador e palavra-passe), não a partir do formulário
     if(REMOTE)e('openAdmin').classList.add('hidden');
     function toast(message,isError=false){const root=e('toast-root');root.innerHTML=`<div class="toast ${isError?'error':''}">${icon(isError?'info':'check','sm')}<span>${esc(message)}</span></div>`;clearTimeout(toast._timer);toast._timer=setTimeout(()=>root.innerHTML='',4200);}
     function setBusy(btn,on){busy=on;if(btn)btn.disabled=on;}
@@ -577,16 +577,18 @@
       setBusy(btn,false);form={...form,...emptyIdea(),lastSubmitted:id};setStep(3);
     }
     function showView(view){const admin=view==='gestao';e('participant-screen').classList.toggle('hidden',admin);e('management-screen').classList.toggle('hidden',!admin);document.title=(admin?'Painel de gestão':'Sugestões')+' · CASAIS';if(admin)renderAdmin();window.scrollTo({top:0,behavior:'auto'});}
-    function route(view){history.replaceState(null,'',location.pathname+location.search+'#'+view);showView(view);}
+    const ADMIN_PATH=/^\/admin\/?$/.test(location.pathname);
+    const viewFromUrl=()=>ADMIN_PATH||location.hash==='#gestao'?'gestao':'participar';
+    function route(view){if(ADMIN_PATH&&view!=='gestao'){location.href='/'+location.search;return;}history.replaceState(null,'',location.pathname+location.search+(ADMIN_PATH?'':'#'+view));showView(view);}
     const resumo=a=>{const t=String(a.problema||'').replace(/\s+/g,' ').trim();return t.length>90?t.slice(0,90)+'…':t||'—'};
     const teamOf=a=>a.equipa||[];
     async function renderAdmin(){const d=new Intl.DateTimeFormat('pt-PT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());e('todayDate').textContent=d.charAt(0).toUpperCase()+d.slice(1);
       try{ideas=await store.list();}
       catch(err){if(err.status===401){renderLogin();return;}e('ideasTable').innerHTML=`<div class="empty-state"><strong>Não foi possível carregar as ideias.</strong><p>Verifiquem a ligação e atualizem a página.</p></div>`;return;}
       renderTable();}
-    function renderLogin(wrong=false){e('listCount').textContent='';e('tableNote').textContent='';e('ideasTable').innerHTML=`<form class="empty-state login-box" id="loginForm"><div class="empty-icon">${icon('shield','lg')}</div><strong>Painel reservado</strong><p>${wrong?'Palavra-passe errada. ':''}Introduza a palavra-passe de gestão.</p><div class="field"><input id="adminPassword" type="password" autocomplete="current-password" aria-label="Palavra-passe de gestão" required /></div><button class="dash-btn" type="submit">Entrar</button></form>`;
-      e('adminPassword').focus();
-      e('loginForm').addEventListener('submit',async ev=>{ev.preventDefault();try{await store.login(e('adminPassword').value);}catch(err){if(err.status===401){renderLogin(true);return;}toast(err.status===429?'Demasiadas tentativas. Tentem daqui a um minuto.':'Não foi possível entrar.',true);return;}renderAdmin();});}
+    function renderLogin(wrong=false){e('listCount').textContent='';e('tableNote').textContent='';e('ideasTable').innerHTML=`<form class="empty-state login-box" id="loginForm"><div class="empty-icon">${icon('shield','lg')}</div><strong>Painel reservado</strong><p>${wrong?'Utilizador ou palavra-passe errados. ':''}Introduza o utilizador e a palavra-passe de gestão.</p><div class="field"><input id="adminUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Utilizador" aria-label="Utilizador" required /></div><div class="field"><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Palavra-passe" aria-label="Palavra-passe de gestão" required /></div><button class="dash-btn" type="submit">Entrar</button></form>`;
+      e('adminUser').focus();
+      e('loginForm').addEventListener('submit',async ev=>{ev.preventDefault();try{await store.login(e('adminUser').value,e('adminPassword').value);}catch(err){if(err.status===401){renderLogin(true);return;}toast(err.status===429?'Demasiadas tentativas. Tentem daqui a um minuto.':'Não foi possível entrar.',true);return;}renderAdmin();});}
     function filteredIdeas(){const uni=Number(e('filterPillar').value)||null,status=e('filterStatus').value;return ideas.filter(a=>(!uni||Number(a.universo)===uni)&&(!status||a.status===status)).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));}
     function statusCls(status){return {'Nova':'new','Em análise':'analysis','Selecionada para discussão':'approved'}[status]||'new';}
     function statusBadge(status){return `<span class="status-chip ${statusCls(status)}">${esc(status)}</span>`;}
@@ -613,8 +615,8 @@
     e('filterPillar').addEventListener('change',renderTable);
     e('filterStatus').addEventListener('change',renderTable);
     window.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&selectedId)closeDetail();});
-    window.addEventListener('hashchange',()=>showView(location.hash==='#gestao'?'gestao':'participar'));
-    renderStepper();renderStep();renderUniFooter();showView(location.hash==='#gestao'?'gestao':'participar');
+    window.addEventListener('hashchange',()=>showView(viewFromUrl()));
+    renderStepper();renderStep();renderUniFooter();showView(viewFromUrl());
   </script>
 </body>
 </html>
