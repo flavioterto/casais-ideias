@@ -467,7 +467,7 @@
       <div class="dash-hero"><div><h1 class="dash-h1">Painel de gestão</h1></div><button class="dash-btn" id="dashNewIdea" type="button"><svg class="ico sm"><use href="#i-plus"/></svg> Nova ideia</button></div>
       <div class="demo-alert demo-only"><svg class="ico sm"><use href="#i-info"/></svg><div><strong>Versão de demonstração.</strong> As ideias e os estados ficam guardados exclusivamente neste navegador. Esta versão ainda não envia emails nem partilha dados entre utilizadores.</div></div>
       <section aria-label="Todas as ideias"><div class="list-head"><h2>Todas as ideias <span id="listCount" style="font-size:12px;color:#90a1b1;font-weight:700"></span></h2><div class="list-controls"><label class="filter-control"><select id="filterPillar" aria-label="Filtrar por universo"><option value="">Todos os pilares</option><option value="constructive">Engenharia de processos construtivos</option><option value="management">Processos de gestão</option><option value="research">Investigação e desenvolvimento</option></select></label><label class="filter-control"><select id="filterStatus" aria-label="Filtrar por estado"><option value="">Todos os estados</option><option value="Nova">Nova</option><option value="Em análise">Em análise</option><option value="Aprovada">Aprovada</option><option value="Implementada">Implementada</option><option value="Arquivada">Arquivada</option></select></label></div></div><div class="panel"><div class="table-wrap" id="ideasTable"></div><div class="table-bottom"><span id="tableNote">Selecione uma ideia para ver os detalhes e atualizar o estado.</span></div></div></section>
-      <section class="teams-section" aria-label="Equipas"><div class="list-head"><h2>Equipas <span id="teamsCount" style="font-size:12px;color:#90a1b1;font-weight:700"></span></h2></div><div class="panel"><div class="table-wrap" id="teamsTable"></div><div class="table-bottom"><span id="teamsNote">Quem abre o formulário e se regista fica participante da equipa da sua mesa.</span></div></div></section>
+      <section class="teams-section hidden" id="teamsSection" aria-label="Equipas"><div class="list-head"><h2>Equipas <span id="teamsCount" style="font-size:12px;color:#90a1b1;font-weight:700"></span></h2></div><div class="panel"><div class="table-wrap" id="teamsTable"></div><div class="table-bottom"><span id="teamsNote"></span></div></div></section>
     </main>
   </div>
   <div id="drawer-root"></div>
@@ -592,8 +592,8 @@
     const teamOf=a=>a.equipa||[];
     async function renderAdmin(){const d=new Intl.DateTimeFormat('pt-PT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());e('todayDate').textContent=d.charAt(0).toUpperCase()+d.slice(1);
       try{[ideas,teams,role]=await Promise.all([store.list(),store.teams(),store.me()]);}
-      catch(err){if(err.status===401){role=null;e('teamsTable').innerHTML='';e('teamsCount').textContent='';renderLogin();return;}e('ideasTable').innerHTML=`<div class="empty-state"><strong>Não foi possível carregar as ideias.</strong><p>Verifiquem a ligação e atualizem a página.</p></div>`;return;}
-      renderTable();renderTeams();}
+      catch(err){if(err.status===401){role=null;e('teamsSection').classList.add('hidden');renderLogin();return;}e('ideasTable').innerHTML=`<div class="empty-state"><strong>Não foi possível carregar as ideias.</strong><p>Verifiquem a ligação e atualizem a página.</p></div>`;return;}
+      e('teamsSection').classList.remove('hidden');renderTable();renderTeams();}
     const isSuper=()=>REMOTE&&role==='super';
     function renderTeams(){const withPeople=teams.filter(t=>t.participantes.length||t.ideias.length);const total=teams.reduce((n,t)=>n+t.participantes.length,0);
       e('teamsCount').textContent=`(${total} participantes)`;
