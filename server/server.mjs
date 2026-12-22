@@ -22,6 +22,10 @@ const TRUST_PROXY = process.env.TRUST_PROXY !== '0'
 const COOKIE_SECURE = process.env.COOKIE_SECURE !== '0'
 const SESSION_HOURS = 12
 const MESAS = 10
+// temas com mais de um grupo: equipas extra com id próprio (QR ?u=TEMA&g=GRUPO); 11 = mesa 1.2, 12 = mesa 2.2
+const GRUPOS_EXTRA = [{ id: 11, tema: 1, grupo: 2 }, { id: 12, tema: 2, grupo: 2 }]
+const temaDe = (id) => GRUPOS_EXTRA.find((g) => g.id === id)?.tema ?? id
+const TEAM_IDS = [...Array.from({ length: MESAS }, (_, i) => i + 1), ...GRUPOS_EXTRA.map((g) => g.id)].sort((a, b) => temaDe(a) - temaDe(b) || a - b)
 const STATES = ['Nova', 'Em análise', 'Selecionada para discussão']
 
 if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 10) {
@@ -78,7 +82,7 @@ function email(v) {
 }
 function mesa(v) {
   const n = Number(v)
-  if (!Number.isInteger(n) || n < 1 || n > MESAS) throw bad('Mesa inválida')
+  if (!TEAM_IDS.includes(n)) throw bad('Mesa inválida')
   return n
 }
 const person = (b) => ({ firstname: text(b.firstname, 'primeiro nome', 65), lastname: text(b.lastname, 'último nome', 65), email: email(b.email) })
@@ -166,7 +170,7 @@ function listIdeas() {
 }
 function listTeams() {
   const teams = []
-  for (let n = 1; n <= MESAS; n++) {
+  for (const n of TEAM_IDS) {
     const participantes = participantsOf(n)
     const ideias = db.prepare('SELECT ref, status FROM ideas WHERE universo = ? ORDER BY seq').all(n).map((i) => ({ id: i.ref, status: i.status }))
     teams.push({ mesa: n, participantes, ideias })

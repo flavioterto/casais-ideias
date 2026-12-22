@@ -2,6 +2,7 @@
 
 Uso (precisa de: pip install segno pillow reportlab zxing-cpp):
     python ferramentas/gerar-qr.py https://DOMINIO/ ~/Downloads/casais-qr
+    python ferramentas/gerar-qr.py https://DOMINIO/ ~/Downloads/casais-qr/grupos --grupos   (só as mesas 1.2 e 2.2, um PDF cada)
 
 Gera, para o URL dado:
   - qr-mesas-5cm.pdf e qr-mesas-6cm.pdf (A4, QR com 5x5 / 6x6 cm, número ao lado)
@@ -19,10 +20,13 @@ from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 
 MESAS = 10
+# temas com mais de um grupo: mesa «1.2» abre ?u=1&g=2 (o servidor guarda-a como equipa própria)
+GRUPOS_EXTRA = ['1.2', '2.2']
 
 
-def url_da_mesa(base: str, n: int) -> str:
-    return f"{base.rstrip('/')}/?u={n}"
+def url_da_mesa(base: str, n) -> str:
+    tema, _, grupo = str(n).partition('.')
+    return f"{base.rstrip('/')}/?u={tema}" + (f"&g={grupo}" if grupo and grupo != '1' else '')
 
 
 def matriz(url: str):
@@ -30,9 +34,12 @@ def matriz(url: str):
     return [list(row) for row in qr.matrix], qr
 
 
-def pdf(base: str, destino: Path, lado_mm: float) -> None:
+def pdf(base: str, destino: Path, lado_mm, mesas=None) -> None:
+    mesas = mesas or list(range(1, MESAS + 1))
+    lados = lado_mm if isinstance(lado_mm, list) else [lado_mm] * len(mesas)
+    lado_mm = max(lados)
     c = canvas.Canvas(str(destino), pagesize=A4)
-    c.setTitle(f'QR Codes das mesas · {lado_mm/10:g} cm')
+    c.setTitle('QR Code da mesa ' + str(mesas[0]) if len(set(mesas)) == 1 else f'QR Codes das mesas · {lado_mm/10:g} cm')
     larg_num = lado_mm * 0.62
     tile_w, tile_h = lado_mm + larg_num, lado_mm
     gap_x, gap_y = 10 * mm, 10 * mm
@@ -41,14 +48,17 @@ def pdf(base: str, destino: Path, lado_mm: float) -> None:
     rows = int((ph - 20 * mm + gap_y) // (tile_h * mm + gap_y))
     x0 = (pw - (cols * tile_w * mm + (cols - 1) * gap_x)) / 2
     y_top = ph - (ph - (rows * tile_h * mm + (rows - 1) * gap_y)) / 2
-    for i in range(MESAS):
+    cell_w, cell_h = tile_w, tile_h
+    for i, n in enumerate(mesas):
+        lado_mm = lados[i]
+        larg_num = lado_mm * 0.62
+        tile_w, tile_h = lado_mm + larg_num, lado_mm
         pos = i % (cols * rows)
         if i and pos == 0:
             c.showPage()
         col, row = pos % cols, pos // cols
-        x = x0 + col * (tile_w * mm + gap_x)
-        y = y_top - (row + 1) * tile_h * mm - row * gap_y
-        n = i + 1
+        x = x0 + col * (cell_w * mm + gap_x)
+        y = y_top - (row + 1) * cell_h * mm - row * gap_y + (cell_h - tile_h) * mm
         m, _ = matriz(url_da_mesa(base, n))
         quiet = 4
         size = len(m) + 2 * quiet
@@ -68,7 +78,7 @@ def pdf(base: str, destino: Path, lado_mm: float) -> None:
         c.setFont('Helvetica-Bold', lado_mm * 0.16 * mm / 1.0)
         c.drawCentredString(cx, y + tile_h * mm * 0.72, 'MESA')
         c.setFillGray(0)
-        fs = lado_mm * (0.62 if n < 10 else 0.48) * mm
+        fs = lado_mm * (0.62 if len(str(n)) < 2 else 0.48 if len(str(n)) < 3 else 0.34) * mm
         c.setFont('Helvetica-Bold', fs)
         c.drawCentredString(cx, y + tile_h * mm * 0.22, str(n))
     c.save()
@@ -83,7 +93,7 @@ def fonte(px: int):
     return ImageFont.load_default()
 
 
-def png(base: str, destino: Path, n: int, dpi: int = 600, lado_cm: float = 6) -> None:
+def png(base: str, destino: Path, n, dpi: int = 600, lado_cm: float = 6) -> None:
     _, qr = matriz(url_da_mesa(base, n))
     lado_px = round(lado_cm / 2.54 * dpi)
     size = qr.symbol_size(border=4)[0]
@@ -98,11 +108,29 @@ def png(base: str, destino: Path, n: int, dpi: int = 600, lado_cm: float = 6) ->
     d = ImageDraw.Draw(img)
     cx = lado_px + larg_num // 2
     d.text((cx, round(lado_px * 0.25)), 'MESA', fill=(8, 100, 185), font=fonte(round(lado_px * 0.16)), anchor='mm')
-    d.text((cx, round(lado_px * 0.62)), str(n), fill='black', font=fonte(round(lado_px * (0.62 if n < 10 else 0.48))), anchor='mm')
+    d.text((cx, round(lado_px * 0.62)), str(n), fill='black', font=fonte(round(lado_px * (0.62 if len(str(n)) < 2 else 0.48 if len(str(n)) < 3 else 0.34))), anchor='mm')
     img.save(destino, dpi=(dpi, dpi))
 
 
+def grupos(base: str, out: Path) -> None:
+    """Um PDF por mesa extra (mesa-1.2.pdf, …), com o QR em 6 cm e em 5 cm, e o PNG."""
+    (out / 'png').mkdir(parents=True, exist_ok=True)
+    falhas = 0
+    for g in GRUPOS_EXTRA:
+        pdf(base, out / f'qr-mesa-{g}.pdf', [60, 50], mesas=[g, g])
+        f = out / 'png' / f'mesa-{g}.png'
+        png(base, f, g)
+        lidos = [r.text for r in zxingcpp.read_barcodes(Image.open(f))]
+        ok = lidos == [url_da_mesa(base, g)]
+        falhas += not ok
+        print(f'{f.name}: {lidos} {"ok" if ok else "FALHOU"}')
+    (out / 'URLS.txt').write_text(''.join(f'Mesa {g}: {url_da_mesa(base, g)}\n' for g in GRUPOS_EXTRA))
+    sys.exit(1 if falhas else 0)
+
+
 def main() -> None:
+    if len(sys.argv) == 4 and sys.argv[3] == '--grupos':
+        return grupos(sys.argv[1], Path(sys.argv[2]).expanduser())
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     base, out = sys.argv[1], Path(sys.argv[2]).expanduser()
