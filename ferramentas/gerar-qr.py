@@ -2,7 +2,7 @@
 
 Uso (precisa de: pip install segno pillow reportlab zxing-cpp):
     python ferramentas/gerar-qr.py https://DOMINIO/ ~/Downloads/casais-qr
-    python ferramentas/gerar-qr.py https://DOMINIO/ ~/Downloads/casais-qr/grupos --grupos   (só as mesas 1.2 e 2.2, um PDF cada)
+    python ferramentas/gerar-qr.py https://DOMINIO/ ~/Downloads/casais-qr/grupos --grupos   (só as mesas extra 1.1 e 2.2, um PDF cada, 6 cm)
 
 Gera, para o URL dado:
   - qr-mesas-5cm.pdf e qr-mesas-6cm.pdf (A4, QR com 5x5 / 6x6 cm, número ao lado)
@@ -20,13 +20,16 @@ from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 
 MESAS = 10
-# temas com mais de um grupo: mesa «1.2» abre ?u=1&g=2 (o servidor guarda-a como equipa própria)
-GRUPOS_EXTRA = ['1.2', '2.2']
+# temas com mais de um grupo: nome impresso → (tema, grupo); a mesa «1.1» abre ?u=1&g=2 (equipa própria no servidor)
+GRUPOS = {'1.1': (1, 2), '2.2': (2, 2)}
+GRUPOS_EXTRA = list(GRUPOS)
 
 
 def url_da_mesa(base: str, n) -> str:
-    tema, _, grupo = str(n).partition('.')
-    return f"{base.rstrip('/')}/?u={tema}" + (f"&g={grupo}" if grupo and grupo != '1' else '')
+    if str(n) in GRUPOS:
+        tema, grupo = GRUPOS[str(n)]
+        return f"{base.rstrip('/')}/?u={tema}&g={grupo}"
+    return f"{base.rstrip('/')}/?u={n}"
 
 
 def matriz(url: str):
@@ -113,11 +116,11 @@ def png(base: str, destino: Path, n, dpi: int = 600, lado_cm: float = 6) -> None
 
 
 def grupos(base: str, out: Path) -> None:
-    """Um PDF por mesa extra (mesa-1.2.pdf, …), com o QR em 6 cm e em 5 cm, e o PNG."""
+    """Um PDF por mesa extra (qr-mesa-1.1.pdf, …), com o QR em 6 cm, e o PNG."""
     (out / 'png').mkdir(parents=True, exist_ok=True)
     falhas = 0
     for g in GRUPOS_EXTRA:
-        pdf(base, out / f'qr-mesa-{g}.pdf', [60, 50], mesas=[g, g])
+        pdf(base, out / f'qr-mesa-{g}.pdf', 60, mesas=[g])
         f = out / 'png' / f'mesa-{g}.png'
         png(base, f, g)
         lidos = [r.text for r in zxingcpp.read_barcodes(Image.open(f))]

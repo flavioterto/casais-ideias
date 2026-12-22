@@ -486,11 +486,12 @@
     const UNIVERSOS=['Equipa de Fórmula 1','Restaurante de alta cozinha','Companhia de teatro','Serviço de urgência','Controlo de tráfego aéreo','Estúdio de animação','Equipa de cibersegurança','Equipa de uma expedição polar','Arqueólogos numa escavação','Orquestra sinfónica'];
     // equipas: 1…10 são as mesas originais (QR ?u=N); temas com mais de um grupo têm equipas extra
     // com id próprio (QR ?u=TEMA&g=GRUPO). O id da equipa é o que fica guardado em «universo»/«mesa».
-    const GRUPOS_EXTRA=[{id:11,tema:1,grupo:2},{id:12,tema:2,grupo:2}];
+    const GRUPOS_EXTRA=[{id:11,tema:1,grupo:2,nome:'1.1'},{id:12,tema:2,grupo:2,nome:'2.2'}];
     const TEAMS=[...UNIVERSOS.map((u,i)=>({id:i+1,tema:i+1,grupo:1})),...GRUPOS_EXTRA].sort((a,b)=>a.tema-b.tema||a.grupo-b.grupo);
     const teamById=id=>TEAMS.find(t=>t.id===Number(id));
     const temaComGrupos=tema=>TEAMS.filter(t=>t.tema===tema).length>1;
-    const mesaLabel=id=>{const t=teamById(id);return !t?'—':temaComGrupos(t.tema)?`${t.tema}.${t.grupo}`:String(t.tema)};
+    // a mesa original fica «1»; os grupos extra têm o nome dado em GRUPOS_EXTRA
+    const mesaLabel=id=>{const t=teamById(id);return !t?'—':t.nome||String(t.tema)};
     const uniName=id=>{const t=teamById(id);return t?UNIVERSOS[t.tema-1]:''};
     const uniLabel = n => teamById(n) ? `${mesaLabel(n)} · ${uniName(n)}` : '—';
     const CAMPOS=[

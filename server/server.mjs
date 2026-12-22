@@ -22,7 +22,7 @@ const TRUST_PROXY = process.env.TRUST_PROXY !== '0'
 const COOKIE_SECURE = process.env.COOKIE_SECURE !== '0'
 const SESSION_HOURS = 12
 const MESAS = 10
-// temas com mais de um grupo: equipas extra com id próprio (QR ?u=TEMA&g=GRUPO); 11 = mesa 1.2, 12 = mesa 2.2
+// temas com mais de um grupo: equipas extra com id próprio (QR ?u=TEMA&g=GRUPO); 11 = mesa 1.1, 12 = mesa 2.1
 const GRUPOS_EXTRA = [{ id: 11, tema: 1, grupo: 2 }, { id: 12, tema: 2, grupo: 2 }]
 const temaDe = (id) => GRUPOS_EXTRA.find((g) => g.id === id)?.tema ?? id
 const TEAM_IDS = [...Array.from({ length: MESAS }, (_, i) => i + 1), ...GRUPOS_EXTRA.map((g) => g.id)].sort((a, b) => temaDe(a) - temaDe(b) || a - b)
